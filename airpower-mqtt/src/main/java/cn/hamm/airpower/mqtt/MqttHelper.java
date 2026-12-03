@@ -38,11 +38,13 @@ public class MqttHelper {
      * @throws MqttException 异常
      */
     public @NotNull MqttClient createClient(String id) throws MqttException {
-        return new MqttClient(
+        MqttClient mqttClient = new MqttClient(
                 "tcp://" + mqttConfig.getHost() + ":" + mqttConfig.getPort(),
                 id,
                 new MemoryPersistence()
         );
+        mqttClient.connect(createOption());
+        return mqttClient;
     }
 
     /**
@@ -50,7 +52,7 @@ public class MqttHelper {
      *
      * @return 配置
      */
-    public MqttConnectOptions createOption() {
+    private @NotNull MqttConnectOptions createOption() {
         MqttConnectOptions options = new MqttConnectOptions();
         options.setCleanSession(false);
         options.setUserName(mqttConfig.getUser());
@@ -69,7 +71,6 @@ public class MqttHelper {
     public void publish(@NotNull String topic, @NotNull String message) throws MqttException {
         log.info("MQTT 发送消息：{} {}", topic, message);
         try (MqttClient client = createClient()) {
-            client.connect(createOption());
             MqttMessage mqttMessage = new MqttMessage();
             mqttMessage.setPayload(message.getBytes());
             mqttMessage.setQos(0);

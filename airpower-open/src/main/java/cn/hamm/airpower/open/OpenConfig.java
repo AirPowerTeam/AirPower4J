@@ -15,19 +15,14 @@ import org.springframework.context.annotation.Configuration;
 @ConfigurationProperties("airpower.open")
 public class OpenConfig {
     /**
-     * Redis 前缀
+     * 私钥
      */
-    private static final String REDIS_PREFIX = "open:";
+    static String PRIVATE_KEY;
 
     /**
      * 开放接口基础错误码
      */
-    public static int OPEN_BASE_CODE;
-
-    /**
-     * 私钥
-     */
-    public static String PRIVATE_KEY;
+    static int OPEN_BASE_CODE;
 
     /**
      * <h2>私钥</h2>

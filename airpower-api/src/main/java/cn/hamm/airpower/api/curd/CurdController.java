@@ -1,16 +1,19 @@
 package cn.hamm.airpower.api.curd;
 
-import cn.hamm.airpower.api.base.ApiController;
 import cn.hamm.airpower.api.base.ApiConfig;
+import cn.hamm.airpower.api.base.ApiController;
+import cn.hamm.airpower.api.curd.ICurdAction.WhenAdd;
+import cn.hamm.airpower.api.curd.ICurdAction.WhenIdRequired;
+import cn.hamm.airpower.api.curd.ICurdAction.WhenUpdate;
 import cn.hamm.airpower.api.export.QueryExport;
+import cn.hamm.airpower.api.permission.Permission;
 import cn.hamm.airpower.api.query.page.Page;
 import cn.hamm.airpower.api.query.page.QueryPageRequest;
 import cn.hamm.airpower.api.query.page.QueryPageResponse;
 import cn.hamm.airpower.api.query.request.QueryListRequest;
 import cn.hamm.airpower.core.Json;
-import cn.hamm.airpower.core.reflect.ReflectUtil;
 import cn.hamm.airpower.core.reflect.Description;
-import cn.hamm.airpower.api.permission.Permission;
+import cn.hamm.airpower.core.reflect.ReflectUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,7 +42,7 @@ import java.util.Objects;
 public class CurdController<
         E extends CurdEntity<E>,
         S extends CurdService<E, R>,
-        R extends ICurdRepository<E>> extends ApiController implements ICurdAction {
+        R extends ICurdRepository<E>> extends ApiController {
     @Autowired(required = false)
     protected S service;
 

@@ -1,5 +1,6 @@
 package cn.hamm.airpower.api.curd;
 
+import cn.hamm.airpower.api.curd.ICurdAction.WhenIdRequired;
 import cn.hamm.airpower.core.common.IEntity;
 import cn.hamm.airpower.core.common.Meta;
 import cn.hamm.airpower.core.common.ReadOnly;
@@ -46,7 +47,7 @@ import static jakarta.persistence.GenerationType.IDENTITY;
 @Slf4j
 @SuppressWarnings("unchecked")
 public class CurdEntity<E extends CurdEntity<E>> extends RootModel
-        implements Serializable, ICurdAction, IEntity<E> {
+        implements Serializable, IEntity<E> {
     /**
      * 主键字段名
      */
@@ -62,7 +63,7 @@ public class CurdEntity<E extends CurdEntity<E>> extends RootModel
     @GeneratedValue(strategy = IDENTITY)
     @Column(nullable = false, columnDefinition = "bigint UNSIGNED comment 'ID'")
     @Min(value = 0, message = "ID必须大于{value}")
-    @NotNull(groups = {WhenUpdate.class, WhenIdRequired.class}, message = "ID 不能为空")
+    @NotNull(groups = {ICurdAction.WhenUpdate.class, WhenIdRequired.class}, message = "ID 不能为空")
     @Meta
     private Long id;
 

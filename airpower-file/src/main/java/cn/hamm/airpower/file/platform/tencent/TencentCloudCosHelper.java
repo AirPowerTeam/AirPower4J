@@ -11,7 +11,6 @@ import com.qcloud.cos.model.ObjectMetadata;
 import com.qcloud.cos.model.PutObjectRequest;
 import com.qcloud.cos.region.Region;
 import jakarta.annotation.PreDestroy;
-import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -26,7 +25,6 @@ import static cn.hamm.airpower.exception.Errors.PARAM_INVALID;
  *
  * @author Hamm.cn
  */
-@Slf4j
 @FilePlatform("TENCENT_CLOUD_COS")
 public class TencentCloudCosHelper extends AbstractFilePlatformFactory {
     /**

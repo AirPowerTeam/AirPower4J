@@ -1,10 +1,9 @@
 package cn.hamm.airpower.api.base;
 
-import cn.hamm.airpower.core.access.AccessTokenUtil;
 import cn.hamm.airpower.core.StringUtil;
+import cn.hamm.airpower.core.access.AccessTokenUtil;
 import cn.hamm.airpower.core.exception.ServiceException;
 import jakarta.servlet.http.HttpServletRequest;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 
@@ -14,7 +13,6 @@ import org.springframework.stereotype.Controller;
  *
  * @author Hamm.cn
  */
-@Slf4j
 @Controller
 public class ApiController {
     /**

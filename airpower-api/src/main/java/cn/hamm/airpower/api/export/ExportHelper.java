@@ -1,15 +1,14 @@
 package cn.hamm.airpower.api.export;
 
-import cn.hamm.airpower.core.export.ExportUtil;
-import cn.hamm.airpower.core.file.FileUtil;
 import cn.hamm.airpower.core.RandomUtil;
 import cn.hamm.airpower.core.TaskUtil;
 import cn.hamm.airpower.core.exception.ServiceException;
+import cn.hamm.airpower.core.export.ExportUtil;
+import cn.hamm.airpower.core.file.FileUtil;
 import cn.hamm.airpower.redis.RedisHelper;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -37,7 +36,6 @@ import static cn.hamm.airpower.exception.Errors.SERVICE_ERROR;
  * 文件编码，客户端轮询该编码取地址，避免长时间请求占用连接
  */
 @Component
-@Slf4j
 public class ExportHelper {
     /**
      * 导出文件夹

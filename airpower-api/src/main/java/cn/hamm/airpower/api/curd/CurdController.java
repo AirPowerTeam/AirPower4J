@@ -11,7 +11,6 @@ import cn.hamm.airpower.api.query.request.QueryListRequest;
 import cn.hamm.airpower.core.Json;
 import cn.hamm.airpower.core.reflect.Description;
 import cn.hamm.airpower.core.reflect.ReflectUtil;
-import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -36,7 +35,6 @@ import static cn.hamm.airpower.api.curd.ICurdAction.*;
  * @apiNote 钩子不推荐重写接口方法本身。接口方法可被 {@link Extends} 继承或排除，
  * 业务逻辑应放进 {@code beforeXxx} / {@code afterXxx}，这样接口的可用性与业务解耦
  */
-@Slf4j
 @Permission
 public class CurdController<
         E extends CurdEntity<E>,

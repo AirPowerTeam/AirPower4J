@@ -1,17 +1,16 @@
 package cn.hamm.airpower.api.interceptor;
 
-import cn.hamm.airpower.api.base.ApiController;
-import cn.hamm.airpower.api.base.ApiConfig;
-import cn.hamm.airpower.core.StringUtil;
-import cn.hamm.airpower.core.access.AccessTokenUtil;
-import cn.hamm.airpower.core.TraceUtil;
-import cn.hamm.airpower.core.http.HttpConstant;
-import cn.hamm.airpower.core.exception.ServiceException;
 import cn.hamm.airpower.api.access.Access;
+import cn.hamm.airpower.api.base.ApiConfig;
+import cn.hamm.airpower.api.base.ApiController;
 import cn.hamm.airpower.api.permission.PermissionUtil;
+import cn.hamm.airpower.core.StringUtil;
+import cn.hamm.airpower.core.TraceUtil;
+import cn.hamm.airpower.core.access.AccessTokenUtil;
+import cn.hamm.airpower.core.exception.ServiceException;
+import cn.hamm.airpower.core.http.HttpConstant;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.MDC;
@@ -39,7 +38,6 @@ import static cn.hamm.airpower.exception.Errors.UNAUTHORIZED;
  * @see #interceptRequest(HttpServletRequest, HttpServletResponse, Class, Method)
  */
 @Component
-@Slf4j
 public class RequestInterceptor implements HandlerInterceptor {
     /**
      * 缓存的 {@code REQUEST_METHOD_KEY}

@@ -1,14 +1,13 @@
 package cn.hamm.airpower.api.base;
 
-import cn.hamm.airpower.core.reflect.ReflectUtil;
-import cn.hamm.airpower.core.common.RootModel;
-import cn.hamm.airpower.core.desensitize.Desensitize;
 import cn.hamm.airpower.api.export.ExportHelper;
 import cn.hamm.airpower.api.export.QueryExport;
+import cn.hamm.airpower.core.common.RootModel;
+import cn.hamm.airpower.core.desensitize.Desensitize;
+import cn.hamm.airpower.core.reflect.ReflectUtil;
 import cn.hamm.airpower.redis.RedisHelper;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -24,7 +23,6 @@ import java.util.Objects;
  * @author Hamm.cn
  */
 @Getter
-@Slf4j
 @EqualsAndHashCode
 public class ApiService<E extends RootModel> {
     /**

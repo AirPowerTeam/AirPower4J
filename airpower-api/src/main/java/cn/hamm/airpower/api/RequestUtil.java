@@ -29,27 +29,21 @@ public class RequestUtil {
      * 多 IP 地址分隔符
      */
     private static final String IP_SEPARATOR = ",";
+
     /**
      * Forwarded 头中键值对分隔符
      */
     private static final String FORWARDED_PAIR_SEPARATOR = ";";
+
     /**
      * Forwarded 头中来源地址的键
      */
     private static final String FORWARDED_FOR_KEY = "for=";
+
     /**
      * IPv4 映射地址前缀，形如 {@code ::ffff:192.168.1.1}
      */
     private static final String IPV4_MAPPED_PREFIX = "::ffff:";
-    /**
-     * 可信代理头配置快照
-     *
-     * @param name      代理头名，空串表示不信任任何代理头
-     * @param forwarded 是否为 RFC 7239 的 {@code Forwarded} 头
-     */
-    private record TrustedHeader(@NotNull String name, boolean forwarded) {
-    }
-
     /**
      * 当前生效的可信代理头配置
      *
@@ -359,9 +353,18 @@ public class RequestUtil {
      * @return 完整的 URL
      */
     public static @NotNull String buildQueryUrl(@NotNull String url, Map<String, Object> map) {
-        if (Objects.isNull(map)){
+        if (Objects.isNull(map)) {
             throw new ServiceException("Map cannot be null");
         }
         return url + "?" + mapToQueryString(map);
+    }
+
+    /**
+     * 可信代理头配置快照
+     *
+     * @param name      代理头名，空串表示不信任任何代理头
+     * @param forwarded 是否为 RFC 7239 的 {@code Forwarded} 头
+     */
+    private record TrustedHeader(@NotNull String name, boolean forwarded) {
     }
 }

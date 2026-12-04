@@ -2,9 +2,6 @@ package cn.hamm.airpower.api.curd;
 
 import cn.hamm.airpower.api.base.ApiConfig;
 import cn.hamm.airpower.api.base.ApiController;
-import cn.hamm.airpower.api.curd.ICurdAction.WhenAdd;
-import cn.hamm.airpower.api.curd.ICurdAction.WhenIdRequired;
-import cn.hamm.airpower.api.curd.ICurdAction.WhenUpdate;
 import cn.hamm.airpower.api.export.QueryExport;
 import cn.hamm.airpower.api.permission.Permission;
 import cn.hamm.airpower.api.query.page.Page;
@@ -24,6 +21,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import java.lang.reflect.ParameterizedType;
 import java.util.List;
 import java.util.Objects;
+
+import static cn.hamm.airpower.api.curd.ICurdAction.*;
 
 /**
  * <h2>增删改查控制器</h2>

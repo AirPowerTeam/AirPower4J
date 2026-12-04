@@ -1,6 +1,5 @@
 package cn.hamm.airpower.api.curd;
 
-import cn.hamm.airpower.api.curd.ICurdAction.WhenIdRequired;
 import cn.hamm.airpower.core.common.IEntity;
 import cn.hamm.airpower.core.common.Meta;
 import cn.hamm.airpower.core.common.ReadOnly;
@@ -25,6 +24,7 @@ import org.springframework.beans.BeanUtils;
 
 import java.io.Serializable;
 
+import static cn.hamm.airpower.api.curd.ICurdAction.WhenIdRequired;
 import static jakarta.persistence.GenerationType.IDENTITY;
 
 /**

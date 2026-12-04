@@ -25,12 +25,12 @@ public class OpenConfig {
     static int OPEN_BASE_CODE;
 
     /**
-     * <h2>私钥</h2>
+     * 私钥
      */
     private String privateKey = "";
 
     /**
-     * <h2>开放接口基础错误码</h2>
+     * 开放接口基础错误码
      */
     private Integer openBaseCode = 100000;
 

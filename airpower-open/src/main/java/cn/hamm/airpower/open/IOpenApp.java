@@ -40,4 +40,10 @@ public interface IOpenApp {
     default String getIpWhiteList() {
         return "";
     }
+
+    /**
+     * {@code AppKey} 必填时的参数校验组
+     */
+    interface WhenAppKeyRequired {
+    }
 }

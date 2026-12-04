@@ -3,6 +3,11 @@ package cn.hamm.airpower.open;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
+/**
+ * <h2>开放平台请求模型</h2>
+ *
+ * @author Hamm.cn
+ */
 @Data
 @Accessors(chain = true)
 public class OpenModel {

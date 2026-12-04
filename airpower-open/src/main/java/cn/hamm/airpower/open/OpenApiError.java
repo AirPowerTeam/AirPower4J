@@ -42,6 +42,7 @@ public enum OpenApiError implements IException<ServiceException>, IDictionary {
     private final int code;
     private final String message;
 
+    @Contract(pure = true)
     OpenApiError(int code, String message) {
         this.code = code + OpenConfig.OPEN_BASE_CODE;
         this.message = message;

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>cn.hamm</groupId>
+        <artifactId>airpower</artifactId>
+        <!-- POM 统一版本-->
+        <version>20.0.0</version>
+    </parent>
+    <artifactId>airpower-sms</artifactId>
+    <name>airpower-sms</name>
+    <description>AirPower-Sms.</description>
+    <dependencies>
+        <!-- ==================== AirPower 内部依赖 ==================== -->
+        <dependency>
+            <groupId>cn.hamm</groupId>
+            <artifactId>airpower-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.hamm</groupId>
+            <artifactId>airpower-exception</artifactId>
+        </dependency>
+
+        <!-- ==================== 相关依赖 ==================== -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.annotation</groupId>
+            <artifactId>jakarta.annotation-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.aliyun</groupId>
+            <artifactId>dysmsapi20170525</artifactId>
+            <version>2.0.24</version>
+        </dependency>
+        <dependency>
+            <groupId>com.tencentcloudapi</groupId>
+            <artifactId>tencentcloud-sdk-java</artifactId>
+            <version>3.1.1183</version>
+        </dependency>
+
+        <!-- 仅测试期使用，不进入运行时依赖树；版本由父 pom 的 dependencyManagement 统一管理 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <licenses>
+        <license>
+            <name>The MIT License</name>
+            <url>https://raw.githubusercontent.com/AirPowerTeam/AirPower4J/main/LICENSE</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+    <url>https://github.com/AirPowerTeam/AirPower4J</url>
+    <scm>
+        <connection>scm:git:git://github.com/AirPowerTeam/AirPower4J.git</connection>
+        <developerConnection>scm:git:git://github.com/AirPowerTeam/AirPower4J.git</developerConnection>
+        <url>https://github.com/AirPowerTeam/AirPower4J</url>
+        <tag>HEAD</tag>
+    </scm>
+    <developers>
+        <developer>
+            <id>HammCn</id>
+            <name>Hamm</name>
+            <email>admin@hamm.cn</email>
+            <roles>
+                <role>developer</role>
+            </roles>
+            <timezone>+8</timezone>
+            <properties>
+                <picUrl>https://avatars.githubusercontent.com/u/16929327</picUrl>
+            </properties>
+        </developer>
+    </developers>
+</project>

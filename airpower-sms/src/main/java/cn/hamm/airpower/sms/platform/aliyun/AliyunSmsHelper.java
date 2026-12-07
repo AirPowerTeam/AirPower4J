@@ -1,0 +1,84 @@
+package cn.hamm.airpower.sms.platform.aliyun;
+
+import cn.hamm.airpower.core.Json;
+import cn.hamm.airpower.sms.AbstractSmsFactory;
+import cn.hamm.airpower.sms.SmsPlatform;
+import com.aliyun.dysmsapi20170525.Client;
+import com.aliyun.dysmsapi20170525.models.SendSmsRequest;
+import com.aliyun.dysmsapi20170525.models.SendSmsResponse;
+import com.aliyun.teaopenapi.models.Config;
+import com.aliyun.teautil.models.RuntimeOptions;
+import lombok.extern.slf4j.Slf4j;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * <h2>阿里云短信平台</h2>
+ *
+ * @author Hamm.cn
+ */
+@SmsPlatform("ALIYUN_SMS")
+@Slf4j
+public class AliyunSmsHelper extends AbstractSmsFactory {
+    public static final String SMS_SUCCESS = "OK";
+    private static final String PHONE_SPLIT = ",";
+    /**
+     * 阿里云短信配置
+     */
+    @Autowired
+    private AliyunSmsConfig aliyunSmsConfig;
+
+
+    /**
+     * 使用AK&SK初始化账号Client
+     *
+     * @return Client
+     */
+    @Contract(" -> new")
+    private @NotNull Client getSmsClient() {
+        Config config = new Config()
+                .setAccessKeyId(aliyunSmsConfig.getAccessKeyId())
+                .setAccessKeySecret(aliyunSmsConfig.getAccessKeySecret())
+                .setConnectTimeout(5000);
+        config.endpoint = "dysmsapi.aliyuncs.com";
+        try {
+            return new Client(config);
+        } catch (Exception e) {
+            log.error("[SMS][ALIYUN] 获取短信客户端失败");
+            throw new RuntimeException(e);
+        }
+    }
+
+    /**
+     * 发送短信
+     *
+     * @param templateCode 模板编号
+     * @param signName     签名
+     * @param phoneNumbers 手机号
+     * @param map          参数
+     */
+    @Override
+    protected void sendSms(String templateCode, String signName, List<String> phoneNumbers, Map<String, Object> map) {
+        Client client = getSmsClient();
+        SendSmsRequest sendSmsRequest = new SendSmsRequest()
+                .setPhoneNumbers(String.join(PHONE_SPLIT, phoneNumbers))
+                .setTemplateCode(templateCode)
+                .setTemplateParam(Json.toString(map))
+                .setSignName(signName);
+        try {
+            SendSmsResponse response = client.sendSmsWithOptions(sendSmsRequest, new RuntimeOptions());
+            if (SMS_SUCCESS.equalsIgnoreCase(response.getBody().code)) {
+                log.info("[SMS][ALIYUN] 发送成功 {}", Json.toString(response));
+                return;
+            }
+            log.error("[SMS][ALIYUN] 发送失败 {}", Json.toString(response));
+        } catch (Exception e) {
+            log.error("[SMS][ALIYUN] {}", e.getMessage(), e);
+        }
+        throw new RuntimeException("发送阿里云短信失败");
+    }
+}

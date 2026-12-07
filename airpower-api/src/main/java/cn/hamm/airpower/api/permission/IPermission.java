@@ -6,7 +6,7 @@ import cn.hamm.airpower.core.tree.ITree;
  * <h2>权限实体接口</h2>
  *
  * @param <E> 权限实体类型
- * @author Hamm
+ * @author Hamm.cn
  * @apiNote 权限为两级结构：一级是控制器，二级是控制器方法
  * @see PermissionUtil#scanPermission
  */

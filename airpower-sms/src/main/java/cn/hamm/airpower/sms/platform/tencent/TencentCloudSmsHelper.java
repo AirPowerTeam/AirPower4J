@@ -1,6 +1,5 @@
 package cn.hamm.airpower.sms.platform.tencent;
 
-import cn.hamm.airpower.core.Json;
 import cn.hamm.airpower.core.exception.ServiceException;
 import cn.hamm.airpower.sms.AbstractSmsFactory;
 import cn.hamm.airpower.sms.SmsPlatform;
@@ -72,7 +71,8 @@ public class TencentCloudSmsHelper extends AbstractSmsFactory {
             }
             req.setPhoneNumberSet(phoneNumberSet);
             SendSmsResponse res = client.SendSms(req);
-            log.info("[SMS][TENCENT_CLOUD] 发送成功：{}", Json.toString(res));
+            log.error("[SMS][TENCENT_CLOUD] 发送短信 {} {} {} {}", templateCode, signName, phoneNumbers, res);
+            log.info("[SMS][TENCENT_CLOUD] 发送成功");
         } catch (TencentCloudSDKException e) {
             log.error("[SMS][TENCENT_CLOUD] {}", e.getMessage(), e);
             throw new ServiceException("短信发送失败，请联系客服");

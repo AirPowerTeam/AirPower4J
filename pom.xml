@@ -33,7 +33,9 @@
         <lombok.version>1.18.48</lombok.version>
         <reflections.version>0.10.2</reflections.version>
         <aliyun.oss.version>3.18.5</aliyun.oss.version>
+        <aliyun.sms.version>5.1.0</aliyun.sms.version>
         <qcloud.cos.version>5.6.281</qcloud.cos.version>
+        <qcloud.sms.version>3.2.65</qcloud.sms.version>
         <!-- Spring Integration 6.4 起把 Paho 客户端改成了 optional，必须由使用方显式声明 -->
         <paho.version>1.2.5</paho.version>
         <httpclient.version>4.5.14</httpclient.version>
@@ -200,6 +202,17 @@
                 <groupId>com.qcloud</groupId>
                 <artifactId>cos_api</artifactId>
                 <version>${qcloud.cos.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.aliyun</groupId>
+                <artifactId>dysmsapi20170525</artifactId>
+                <version>${aliyun.sms.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.tencentcloudapi</groupId>
+                <artifactId>tencentcloud-sdk-java-sms</artifactId>
+                <version>${qcloud.sms.version}</version>
             </dependency>
 
             <!-- ==================== MQTT 客户端 ==================== -->

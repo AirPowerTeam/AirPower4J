@@ -1,11 +1,13 @@
 package cn.hamm.airpower.sms.platform.aliyun;
 
 import cn.hamm.airpower.core.Json;
+import cn.hamm.airpower.core.exception.ServiceException;
 import cn.hamm.airpower.sms.AbstractSmsFactory;
 import cn.hamm.airpower.sms.SmsPlatform;
 import com.aliyun.dysmsapi20170525.Client;
 import com.aliyun.dysmsapi20170525.models.SendSmsRequest;
 import com.aliyun.dysmsapi20170525.models.SendSmsResponse;
+import com.aliyun.dysmsapi20170525.models.SendSmsResponseBody;
 import com.aliyun.teaopenapi.models.Config;
 import com.aliyun.teautil.models.RuntimeOptions;
 import lombok.extern.slf4j.Slf4j;
@@ -71,14 +73,16 @@ public class AliyunSmsHelper extends AbstractSmsFactory {
                 .setSignName(signName);
         try {
             SendSmsResponse response = client.sendSmsWithOptions(sendSmsRequest, new RuntimeOptions());
-            if (SMS_SUCCESS.equalsIgnoreCase(response.getBody().code)) {
-                log.info("[SMS][ALIYUN] 发送成功 {}", Json.toString(response));
+            SendSmsResponseBody body = response.getBody();
+            log.error("[SMS][ALIYUN] 发送短信 {} {} {} {}", templateCode, signName, phoneNumbers, body);
+            if (SMS_SUCCESS.equalsIgnoreCase(body.code)) {
+                log.info("[SMS][ALIYUN] 发送成功");
                 return;
             }
-            log.error("[SMS][ALIYUN] 发送失败 {}", Json.toString(response));
+            log.error("[SMS][ALIYUN] 发送失败 {}", body.message);
         } catch (Exception e) {
-            log.error("[SMS][ALIYUN] {}", e.getMessage(), e);
+            log.error("[SMS][ALIYUN] 发送失败 {}", e.getMessage(), e);
         }
-        throw new RuntimeException("发送阿里云短信失败");
+        throw new ServiceException("短信发送失败，请联系客服");
     }
 }

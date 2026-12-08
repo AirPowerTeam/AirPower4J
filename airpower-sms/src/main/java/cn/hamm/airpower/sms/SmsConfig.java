@@ -13,7 +13,6 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 @ConfigurationProperties("airpower.sms")
 public class SmsConfig {
-
     /**
      * 默认短信平台
      *

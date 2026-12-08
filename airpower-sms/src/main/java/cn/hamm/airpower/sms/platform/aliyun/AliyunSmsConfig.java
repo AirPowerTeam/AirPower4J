@@ -22,4 +22,9 @@ public class AliyunSmsConfig {
      * 阿里云 AccessKeySecret
      */
     private String accessKeySecret = "";
+
+    /**
+     * 阿里云短信接口地址
+     */
+    private String endpoint = "dysmsapi.aliyuncs.com";
 }

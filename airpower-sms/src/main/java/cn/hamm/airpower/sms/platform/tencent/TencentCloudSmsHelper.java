@@ -27,6 +27,11 @@ import java.util.Map;
 @Slf4j
 public class TencentCloudSmsHelper extends AbstractSmsFactory {
     /**
+     * 日志前缀
+     */
+    private static final String LOG_PREFIX = "[SMS][TENCENT_CLOUD] ";
+
+    /**
      * 腾讯云短信配置
      */
     @Autowired
@@ -43,17 +48,15 @@ public class TencentCloudSmsHelper extends AbstractSmsFactory {
     @Override
     protected void sendSms(String templateCode, String signName, @NotNull List<String> phoneNumbers, @NotNull Map<String, Object> map) {
         try {
-            Credential cred = new Credential(tencentCloudSmsConfig.getSecretId(), tencentCloudSmsConfig.getSecretKey());
-
+            Credential credential = new Credential(tencentCloudSmsConfig.getSecretId(), tencentCloudSmsConfig.getSecretKey());
             ClientProfile clientProfile = createClientProfile();
-            SmsClient client = new SmsClient(cred, tencentCloudSmsConfig.getRegion(), clientProfile);
+            SmsClient client = new SmsClient(credential, tencentCloudSmsConfig.getRegion(), clientProfile);
             SendSmsRequest req = new SendSmsRequest();
-            String sdkAppId = tencentCloudSmsConfig.getTencentSmsAppId();
-            req.setSmsSdkAppId(sdkAppId);
+            req.setSmsSdkAppId(tencentCloudSmsConfig.getTencentSmsAppId());
             req.setSignName(signName);
             req.setTemplateId(templateCode);
 
-            /* 模板参数: 模板参数的个数需要与 TemplateId 对应模板的变量个数保持一致，若无模板参数，则设置为空 */
+            // 模板参数的个数需要与 TemplateId 对应模板的变量个数保持一致，若无模板参数，则设置为空
             List<String> templateParamSet = new ArrayList<>();
             // 循环map，取出value塞到 templateParamSet 中
             for (Map.Entry<String, Object> entry : map.entrySet()) {
@@ -71,10 +74,10 @@ public class TencentCloudSmsHelper extends AbstractSmsFactory {
             }
             req.setPhoneNumberSet(phoneNumberSet);
             SendSmsResponse res = client.SendSms(req);
-            log.error("[SMS][TENCENT_CLOUD] 发送短信 {} {} {} {}", templateCode, signName, phoneNumbers, res);
-            log.info("[SMS][TENCENT_CLOUD] 发送成功");
+            log.error(LOG_PREFIX + "发送短信 {} {} {} {}", templateCode, signName, phoneNumbers, res);
+            log.info(LOG_PREFIX + "发送成功");
         } catch (TencentCloudSDKException e) {
-            log.error("[SMS][TENCENT_CLOUD] {}", e.getMessage(), e);
+            log.error(LOG_PREFIX + "{}", e.getMessage(), e);
             throw new ServiceException("短信发送失败，请联系客服");
         }
     }

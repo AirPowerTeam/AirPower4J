@@ -26,8 +26,21 @@ import java.util.Map;
 @SmsPlatform("ALIYUN_SMS")
 @Slf4j
 public class AliyunSmsHelper extends AbstractSmsFactory {
-    public static final String SMS_SUCCESS = "OK";
+    /**
+     * 短信发送成功
+     */
+    private static final String SMS_SUCCESS = "OK";
+
+    /**
+     * 手机号分隔符
+     */
     private static final String PHONE_SPLIT = ",";
+
+    /**
+     * 日志前缀
+     */
+    private static final String LOG_PREFIX = "[SMS][ALIYUN] ";
+
     /**
      * 阿里云短信配置
      */
@@ -46,11 +59,11 @@ public class AliyunSmsHelper extends AbstractSmsFactory {
                 .setAccessKeyId(aliyunSmsConfig.getAccessKeyId())
                 .setAccessKeySecret(aliyunSmsConfig.getAccessKeySecret())
                 .setConnectTimeout(5000);
-        config.endpoint = "dysmsapi.aliyuncs.com";
+        config.endpoint = aliyunSmsConfig.getEndpoint();
         try {
             return new Client(config);
         } catch (Exception e) {
-            log.error("[SMS][ALIYUN] 获取短信客户端失败");
+            log.error(LOG_PREFIX + "获取短信客户端失败");
             throw new RuntimeException(e);
         }
     }
@@ -74,14 +87,14 @@ public class AliyunSmsHelper extends AbstractSmsFactory {
         try {
             SendSmsResponse response = client.sendSmsWithOptions(sendSmsRequest, new RuntimeOptions());
             SendSmsResponseBody body = response.getBody();
-            log.error("[SMS][ALIYUN] 发送短信 {} {} {} {}", templateCode, signName, phoneNumbers, body);
+            log.error(LOG_PREFIX + "发送短信 {} {} {} {}", templateCode, signName, phoneNumbers, body);
             if (SMS_SUCCESS.equalsIgnoreCase(body.code)) {
-                log.info("[SMS][ALIYUN] 发送成功");
+                log.info(LOG_PREFIX + "发送成功");
                 return;
             }
-            log.error("[SMS][ALIYUN] 发送失败 {}", body.message);
+            log.error(LOG_PREFIX + "发送失败 {}", body.message);
         } catch (Exception e) {
-            log.error("[SMS][ALIYUN] 发送失败 {}", e.getMessage(), e);
+            log.error(LOG_PREFIX + "发送失败 {}", e.getMessage(), e);
         }
         throw new ServiceException("短信发送失败，请联系客服");
     }

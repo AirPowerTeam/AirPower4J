@@ -47,7 +47,6 @@ public class SmsHelper {
     @Contract(pure = true)
     public AbstractSmsFactory getPlatform() {
         String defaultPlatform = smsConfig.getDefaultPlatform();
-
         return getPlatform(defaultPlatform);
     }
 

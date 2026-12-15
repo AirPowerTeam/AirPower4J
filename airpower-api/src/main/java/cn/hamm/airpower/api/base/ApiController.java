@@ -1,5 +1,6 @@
 package cn.hamm.airpower.api.base;
 
+import cn.hamm.airpower.api.access.AccessConfig;
 import cn.hamm.airpower.core.StringUtil;
 import cn.hamm.airpower.core.access.AccessTokenUtil;
 import cn.hamm.airpower.core.exception.ServiceException;
@@ -21,7 +22,10 @@ public class ApiController {
     public static final String CURRENT_USER_ID = "CURRENT_USER_ID";
 
     @Autowired
-    protected ApiConfig apiConfig;
+    protected AccessConfig accessConfig;
+
+    @Autowired
+    protected  ApiConfig apiConfig;
 
     @Autowired
     protected HttpServletRequest request;
@@ -46,16 +50,17 @@ public class ApiController {
      * @apiNote 先取请求参数再取请求头，两处都取不到时 {@code AccessTokenUtil} 会直接抛异常
      */
     protected final AccessTokenUtil.VerifiedToken getCurrentUserVerifiedToken() {
-        String accessToken = request.getParameter(apiConfig.getAuthorizeHeader());
+        String authorizeHeader = accessConfig.getAuthorizeHeader();
+        String accessToken = request.getParameter(authorizeHeader);
         if (StringUtil.isEmpty(accessToken)) {
-            accessToken = request.getHeader(apiConfig.getAuthorizeHeader());
+            accessToken = request.getHeader(accessConfig.getAuthorizeHeader());
         }
         if (StringUtil.isEmpty(accessToken)) {
             throw new ServiceException("身份令牌缺失，请先登录后再操作");
         }
         return AccessTokenUtil.create().verify(
                 accessToken,
-                apiConfig.getAccessTokenSecret()
+                accessConfig.getAccessTokenSecret()
         );
     }
 }

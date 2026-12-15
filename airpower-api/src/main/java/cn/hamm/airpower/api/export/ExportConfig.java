@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Configuration;
  */
 @Data
 @Configuration
-@ConfigurationProperties("airpower.curd.export")
+@ConfigurationProperties("airpower.api.export")
 public class ExportConfig {
     /**
      * 导出文件根路径，不配则导出时报错

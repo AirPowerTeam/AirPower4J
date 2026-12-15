@@ -1,6 +1,5 @@
 package cn.hamm.airpower.api.curd;
 
-import cn.hamm.airpower.api.base.ApiConfig;
 import cn.hamm.airpower.api.base.ApiController;
 import cn.hamm.airpower.api.export.QueryExport;
 import cn.hamm.airpower.api.permission.Permission;
@@ -42,9 +41,6 @@ public class CurdController<
         R extends ICurdRepository<E>> extends ApiController {
     @Autowired(required = false)
     protected S service;
-
-    @Autowired
-    private ApiConfig apiConfig;
 
     /**
      * 创建导出任务

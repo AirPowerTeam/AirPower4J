@@ -48,16 +48,6 @@ public class ApiConfig {
     private Boolean responseLog = true;
 
     /**
-     * {@code AccessToken} 的密钥
-     */
-    private String accessTokenSecret;
-
-    /**
-     * 身份令牌所在的请求参数名或请求头名
-     */
-    private String authorizeHeader = HttpHeaders.AUTHORIZATION;
-
-    /**
      * 可信代理头
      *
      * @apiNote 留空表示不信任任何代理头，来源 IP 一律取 TCP 对端地址。

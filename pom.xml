@@ -60,7 +60,6 @@
     </properties>
     <packaging>pom</packaging>
     <modules>
-        <module>airpower-ai</module>
         <module>airpower-api</module>
         <module>airpower-exception</module>
         <module>airpower-email</module>

@@ -47,7 +47,7 @@ public class McpToolAspect {
         }
         Object[] args = joinPoint.getArgs();
         String params = String.join(",", Arrays.stream(args).map(String::valueOf).toArray(String[]::new));
-        log.info("Request: {} {} {} {} ({})",
+        log.info("Request: {} {} {} {}({})",
                 request.getMethod(),
                 request.getRequestURI(),
                 RequestUtil.getIpAddress(request),

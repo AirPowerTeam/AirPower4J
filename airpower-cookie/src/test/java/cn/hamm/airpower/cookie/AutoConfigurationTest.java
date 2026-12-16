@@ -16,11 +16,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * <h2>Cookie 模块自动装配单元测试</h2>
@@ -61,6 +57,42 @@ class AutoConfigurationTest {
      */
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(Auto.class, ConfigurationPropertiesAutoConfiguration.class));
+
+    /**
+     * 反射读出助手注入的配置对象
+     *
+     * @param helper 助手
+     * @return 配置对象
+     */
+    private CookieConfig readInjectedConfig(CookieHelper helper) {
+        try {
+            var field = CookieHelper.class.getDeclaredField("cookieConfig");
+            field.setAccessible(true);
+            return (CookieConfig) field.get(helper);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("读取 cookieConfig 失败", e);
+        }
+    }
+
+    /**
+     * 取整条异常链上的信息文本
+     *
+     * <p>Spring 的绑定失败会套好几层：BindException → BindHandler → ConversionFailedException
+     * → NumberFormatException。配置项名字只出现在最外层，
+     * 只看最里层会得到一句毫无线索的 {@code For input string: "one-day"}。</p>
+     *
+     * @param error 异常
+     * @return 信息文本
+     */
+    private String rootCauseMessage(Throwable error) {
+        StringBuilder text = new StringBuilder();
+        Throwable current = error;
+        while (current != null) {
+            text.append(current.getMessage()).append('\n');
+            current = current.getCause() == current ? null : current.getCause();
+        }
+        return text.toString();
+    }
 
     @Nested
     @DisplayName("1. 自动装配")
@@ -158,12 +190,14 @@ class AutoConfigurationTest {
                     "airpower.cookie.cookie-max-age=60"
             ).run(context -> {
                 MockHttpServletResponse response = new MockHttpServletResponse();
-                response.addCookie(context.getBean(CookieHelper.class).getAuthorizeCookie("v"));
+                Cookie cookie = context.getBean(CookieHelper.class).getAuthorizeCookie("v");
+                response.addCookie(cookie);
                 // 去掉带运行时刻的 Expires 后比对，其余属性逐字校对
                 String header = response.getHeader("Set-Cookie")
                         .replaceAll("; Expires=[^;]+", "");
                 assertEquals("spmp-token=v; Path=/api/v1; Max-Age=60; Secure; HttpOnly",
                         header, "配置没有真正作用到响应头");
+                assertEquals("Lax", cookie.getAttribute("SameSite"), "SameSite 未写入 Cookie 属性");
             });
         }
 
@@ -282,41 +316,5 @@ class AutoConfigurationTest {
                 assertNotNull(Class.forName(className), "清单里的类不存在: " + className);
             }
         }
-    }
-
-    /**
-     * 反射读出助手注入的配置对象
-     *
-     * @param helper 助手
-     * @return 配置对象
-     */
-    private CookieConfig readInjectedConfig(CookieHelper helper) {
-        try {
-            var field = CookieHelper.class.getDeclaredField("cookieConfig");
-            field.setAccessible(true);
-            return (CookieConfig) field.get(helper);
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("读取 cookieConfig 失败", e);
-        }
-    }
-
-    /**
-     * 取整条异常链上的信息文本
-     *
-     * <p>Spring 的绑定失败会套好几层：BindException → BindHandler → ConversionFailedException
-     * → NumberFormatException。配置项名字只出现在最外层，
-     * 只看最里层会得到一句毫无线索的 {@code For input string: "one-day"}。</p>
-     *
-     * @param error 异常
-     * @return 信息文本
-     */
-    private String rootCauseMessage(Throwable error) {
-        StringBuilder text = new StringBuilder();
-        Throwable current = error;
-        while (current != null) {
-            text.append(current.getMessage()).append('\n');
-            current = current.getCause() == current ? null : current.getCause();
-        }
-        return text.toString();
     }
 }

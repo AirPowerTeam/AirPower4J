@@ -20,12 +20,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * <h2>Cookie 助手单元测试</h2>
@@ -67,6 +62,24 @@ class CookieHelperTest {
         config = new CookieConfig();
         helper = new CookieHelper();
         inject(helper, config);
+    }
+
+    /**
+     * 反射注入配置
+     *
+     * <p>{@link CookieHelper} 用的是字段注入，没有别的入口，单元测试只能反射写入。</p>
+     *
+     * @param helper 被测助手
+     * @param config 配置
+     */
+    private void inject(CookieHelper helper, CookieConfig config) {
+        try {
+            Field field = CookieHelper.class.getDeclaredField("cookieConfig");
+            field.setAccessible(true);
+            field.set(helper, config);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("注入 cookieConfig 失败", e);
+        }
     }
 
     @Nested
@@ -406,8 +419,20 @@ class CookieHelperTest {
             // 中间任何一层（配置、助手、容器渲染）改写了属性都躲不过
             String header = render(helper.getAuthorizeCookie("jwt-token"));
 
+            // MockHttpServletResponse 不渲染 Cookie 的自定义属性，SameSite 单独断言
             assertEquals("authorization-key=jwt-token; Path=/; Max-Age=86400; Secure; HttpOnly", header,
                     "实际响应头与预期不符，浏览器据此决定是否保存");
+        }
+
+        @Test
+        @DisplayName("SameSite 配置值写入 Cookie 属性")
+        void sameSiteConfigReachesCookie() {
+            // Tomcat 的 Rfc6265CookieProcessor 会把该属性渲染成 SameSite=xxx；
+            // MockHttpServletResponse 不渲染自定义属性，因此直接断言属性
+            config.setCookieSameSite("Strict");
+            Cookie cookie = helper.getCookie("k", "v");
+
+            assertEquals("Strict", cookie.getAttribute("SameSite"), "SameSite 配置未写入 Cookie 属性");
         }
 
         @Test
@@ -533,24 +558,6 @@ class CookieHelperTest {
             Cookie second = helper.getCookie("k", "2");
             assertEquals("1", first.getValue());
             assertEquals("2", second.getValue());
-        }
-    }
-
-    /**
-     * 反射注入配置
-     *
-     * <p>{@link CookieHelper} 用的是字段注入，没有别的入口，单元测试只能反射写入。</p>
-     *
-     * @param helper 被测助手
-     * @param config 配置
-     */
-    private void inject(CookieHelper helper, CookieConfig config) {
-        try {
-            Field field = CookieHelper.class.getDeclaredField("cookieConfig");
-            field.setAccessible(true);
-            field.set(helper, config);
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("注入 cookieConfig 失败", e);
         }
     }
 }

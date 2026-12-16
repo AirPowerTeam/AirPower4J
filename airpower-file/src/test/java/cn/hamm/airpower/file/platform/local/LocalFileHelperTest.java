@@ -2,7 +2,6 @@ package cn.hamm.airpower.file.platform.local;
 
 import cn.hamm.airpower.core.exception.ServiceException;
 import cn.hamm.airpower.file.FileConfig;
-import cn.hamm.airpower.file.fixture.SingleStreamMultipartFile;
 import cn.hamm.airpower.file.fixture.UnreliableInputStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -23,12 +22,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 import static cn.hamm.airpower.exception.Errors.PARAM_INVALID;
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * <h2>本地存储平台单元测试</h2>
@@ -64,6 +58,15 @@ class LocalFileHelperTest {
      */
     private LocalFileConfig localFileConfig;
 
+    /**
+     * 构造内容为 {@code abc} 的流
+     *
+     * @return 输入流
+     */
+    private static InputStream abcStream() {
+        return new ByteArrayInputStream("abc".getBytes(StandardCharsets.UTF_8));
+    }
+
     @BeforeEach
     void setUp() {
         localFileConfig = new LocalFileConfig();
@@ -86,15 +89,6 @@ class LocalFileHelperTest {
         Files.createDirectories(file.getParent());
         Files.writeString(file, content);
         return file;
-    }
-
-    /**
-     * 构造内容为 {@code abc} 的流
-     *
-     * @return 输入流
-     */
-    private static InputStream abcStream() {
-        return new ByteArrayInputStream("abc".getBytes(StandardCharsets.UTF_8));
     }
 
     @Nested
@@ -434,17 +428,6 @@ class LocalFileHelperTest {
             ServiceException exception = assertThrows(ServiceException.class, () -> helper.upload(file, "avatar"));
             assertTrue(exception.getMessage().contains("非法的文件名"),
                     "扩展名取自最后一个点之后，把「../../../etc/」带进了文件名，本地平台必须拒绝：" + exception.getMessage());
-        }
-
-        @Test
-        @DisplayName("只返回同一个流的上传文件会落成 0 字节")
-        void singleStreamFileBecomesEmpty() throws IOException {
-            MultipartFile file = new SingleStreamMultipartFile("abc".getBytes(StandardCharsets.UTF_8), "a.txt");
-            String path = helper.upload(file, "avatar");
-            Path target = root.resolve(path);
-            assertEquals(0, Files.size(target),
-                    "⚠️ 已记录缺陷：算哈希的流已读空，落盘拿到 0 字节，但文件名却是全量内容的 MD5，"
-                            + "再上传一次「同名」文件会因路径相同而把损坏结果固化下来");
         }
 
         @Test

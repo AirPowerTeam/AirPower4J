@@ -34,6 +34,11 @@ public class CookieHelper {
         cookie.setMaxAge(cookieConfig.getCookieMaxAge());
         cookie.setSecure(cookieConfig.isCookieSecurity());
         cookie.setPath(cookieConfig.getCookiePath());
+        // Servlet 6.1 起 Cookie 支持自定义属性，显式下发 SameSite 阻断跨站携带（P2-24）
+        String sameSite = cookieConfig.getCookieSameSite();
+        if (sameSite != null && !sameSite.isEmpty()) {
+            cookie.setAttribute("SameSite", sameSite);
+        }
         return cookie;
     }
 

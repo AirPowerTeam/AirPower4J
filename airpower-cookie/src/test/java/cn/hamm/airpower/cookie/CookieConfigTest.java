@@ -7,12 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * <h2>Cookie 配置单元测试</h2>
@@ -71,6 +66,12 @@ class CookieConfigTest {
             // Secure 关掉 = Cookie 会随 http 明文发出
             assertTrue(config.isCookieSecurity(), "默认必须开启 Secure");
         }
+
+        @Test
+        @DisplayName("SameSite 默认 Lax，阻断跨站 POST 携带身份 Cookie")
+        void sameSiteDefaultIsLax() {
+            assertEquals("Lax", new CookieConfig().getCookieSameSite());
+        }
     }
 
     @Nested
@@ -86,12 +87,14 @@ class CookieConfigTest {
             config.setCookieHttpOnly(false);
             config.setCookieMaxAge(120);
             config.setCookieSecurity(false);
+            config.setCookieSameSite("Strict");
 
             assertEquals("/api", config.getCookiePath());
             assertEquals("token", config.getAuthCookieName());
             assertFalse(config.isCookieHttpOnly());
             assertEquals(120, config.getCookieMaxAge());
             assertFalse(config.isCookieSecurity());
+            assertEquals("Strict", config.getCookieSameSite());
         }
 
         @Test

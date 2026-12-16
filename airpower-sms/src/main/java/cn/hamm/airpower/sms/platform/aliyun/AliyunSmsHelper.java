@@ -11,12 +11,12 @@ import com.aliyun.dysmsapi20170525.models.SendSmsResponseBody;
 import com.aliyun.teaopenapi.models.Config;
 import com.aliyun.teautil.models.RuntimeOptions;
 import lombok.extern.slf4j.Slf4j;
-import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * <h2>阿里云短信平台</h2>
@@ -47,25 +47,43 @@ public class AliyunSmsHelper extends AbstractSmsFactory {
     @Autowired
     private AliyunSmsConfig aliyunSmsConfig;
 
+    /**
+     * 复用的短信客户端
+     *
+     * @apiNote 阿里云 Client 线程安全且持有连接池，每次 new 会导致句柄与线程堆积；
+     * volatile 配合双重检查锁保证只初始化一次
+     */
+    private volatile Client smsClient;
 
     /**
-     * 使用AK&SK初始化账号Client
+     * 获取复用的短信客户端
      *
      * @return Client
      */
-    @Contract(" -> new")
     private @NotNull Client getSmsClient() {
-        Config config = new Config()
-                .setAccessKeyId(aliyunSmsConfig.getAccessKeyId())
-                .setAccessKeySecret(aliyunSmsConfig.getAccessKeySecret())
-                .setConnectTimeout(5000);
-        config.endpoint = aliyunSmsConfig.getEndpoint();
-        try {
-            return new Client(config);
-        } catch (Exception e) {
-            log.error(LOG_PREFIX + "获取短信客户端失败");
-            throw new RuntimeException(e);
+        Client client = smsClient;
+        if (Objects.isNull(client)) {
+            synchronized (this) {
+                client = smsClient;
+                if (Objects.isNull(client)) {
+                    Config config = new Config()
+                            .setAccessKeyId(aliyunSmsConfig.getAccessKeyId())
+                            .setAccessKeySecret(aliyunSmsConfig.getAccessKeySecret())
+                            .setConnectTimeout(5000)
+                            // 补读超时，防止运营商挂起连接时长期占用业务线程
+                            .setReadTimeout(5000);
+                    config.endpoint = aliyunSmsConfig.getEndpoint();
+                    try {
+                        client = new Client(config);
+                    } catch (Exception e) {
+                        log.error(LOG_PREFIX + "获取短信客户端失败", e);
+                        throw new ServiceException("短信客户端初始化失败", e);
+                    }
+                    smsClient = client;
+                }
+            }
         }
+        return client;
     }
 
     /**

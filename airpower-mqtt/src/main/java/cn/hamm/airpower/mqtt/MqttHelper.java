@@ -7,6 +7,7 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -17,6 +18,18 @@ import java.util.UUID;
 @Configuration
 @Slf4j
 public class MqttHelper {
+    /**
+     * 消息投递等待上限（毫秒）
+     *
+     * @apiNote 无超时等待会在 Broker 失联时永久挂住业务线程
+     */
+    private static final long PUBLISH_TIMEOUT_MILLIS = 10_000;
+
+    /**
+     * 最大在途消息数
+     */
+    private static final int MAX_IN_FLIGHT = 100;
+
     @Autowired
     private MqttConfig mqttConfig;
 
@@ -56,9 +69,15 @@ public class MqttHelper {
         MqttConnectOptions options = new MqttConnectOptions();
         options.setCleanSession(false);
         options.setUserName(mqttConfig.getUser());
-        options.setPassword(mqttConfig.getPass().toCharArray());
+        String pass = mqttConfig.getPass();
+        if (Objects.nonNull(pass) && !pass.isEmpty()) {
+            options.setPassword(pass.toCharArray());
+        }
         options.setConnectionTimeout(30);
         options.setKeepAliveInterval(10);
+        // 断线后由 Paho 自动重连，避免连接丢失后无人恢复
+        options.setAutomaticReconnect(true);
+        options.setMaxInflight(MAX_IN_FLIGHT);
         return options;
     }
 
@@ -77,7 +96,7 @@ public class MqttHelper {
             MqttTopic mqttTopic = client.getTopic(topic);
             MqttDeliveryToken token;
             token = mqttTopic.publish(mqttMessage);
-            token.waitForCompletion();
+            token.waitForCompletion(PUBLISH_TIMEOUT_MILLIS);
             client.disconnect();
         }
     }

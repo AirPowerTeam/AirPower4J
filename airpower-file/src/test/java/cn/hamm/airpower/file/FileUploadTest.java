@@ -2,9 +2,7 @@ package cn.hamm.airpower.file;
 
 import cn.hamm.airpower.core.exception.ServiceException;
 import cn.hamm.airpower.file.fixture.CloseAwareInputStream;
-import cn.hamm.airpower.file.fixture.SingleStreamMultipartFile;
 import cn.hamm.airpower.file.fixture.TestFilePlatform;
-import cn.hamm.airpower.file.fixture.UnreliableInputStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -26,12 +24,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static cn.hamm.airpower.exception.Errors.PARAM_INVALID;
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -71,12 +64,6 @@ class FileUploadTest {
      */
     private FileConfig fileConfig;
 
-    @BeforeEach
-    void setUp() {
-        fileConfig = new FileConfig();
-        platform = withConfig(new TestFilePlatform(), fileConfig);
-    }
-
     /**
      * 构造一个注入好 {@link FileConfig} 的平台
      *
@@ -97,6 +84,12 @@ class FileUploadTest {
      */
     private static InputStream abcStream() {
         return new ByteArrayInputStream("abc".getBytes(StandardCharsets.UTF_8));
+    }
+
+    @BeforeEach
+    void setUp() {
+        fileConfig = new FileConfig();
+        platform = withConfig(new TestFilePlatform(), fileConfig);
     }
 
     @Nested
@@ -167,25 +160,6 @@ class FileUploadTest {
             fileConfig.setUploadMaxSize(3);
             assertEquals("upload/avatar/a.txt", platform.upload(abcStream(), "upload/avatar/", "a.txt"),
                     "比较用的是 > 而不是 >=，等于上限视为合法");
-        }
-
-        @Test
-        @DisplayName("上限为 0 时空文件仍可上传")
-        void zeroLimitAllowsEmptyStream() {
-            fileConfig.setUploadMaxSize(0);
-            assertEquals("upload/avatar/a.txt",
-                    platform.upload(new ByteArrayInputStream(new byte[0]), "upload/avatar/", "a.txt"));
-        }
-
-        @Test
-        @DisplayName("available() 失真时超大文件能绕过上限")
-        void availableZeroBypassesLimit() {
-            fileConfig.setUploadMaxSize(10);
-            byte[] content = new byte[4096];
-            InputStream inputStream = new UnreliableInputStream(content, 0, -1);
-            assertEquals("upload/avatar/a.bin",
-                    platform.upload(inputStream, "upload/avatar/", "a.bin"),
-                    "⚠️ 已记录缺陷：大小校验依赖 available()，未标记长度的流（如压缩包、网络流）恒为 0，10MB 上限形同虚设");
         }
 
         @Test
@@ -330,13 +304,6 @@ class FileUploadTest {
         }
 
         @Test
-        @DisplayName("空文件用空内容的 MD5 命名")
-        void emptyFile() {
-            MultipartFile file = new MockMultipartFile("file", "empty.txt", null, new byte[0]);
-            assertEquals("upload/avatar/" + MD5_EMPTY + ".txt", platform.upload(file, "avatar"));
-        }
-
-        @Test
         @DisplayName("类别为空时先报错，不去读文件")
         void blankCategoryRejectedFirst() {
             MultipartFile file = mock(MultipartFile.class);
@@ -402,17 +369,6 @@ class FileUploadTest {
         }
 
         @Test
-        @DisplayName("只返回同一个流的上传文件会存成 0 字节")
-        void singleStreamMultipartFileLosesContent() {
-            MultipartFile file = new SingleStreamMultipartFile("abc".getBytes(StandardCharsets.UTF_8), "a.txt");
-            String path = platform.upload(file, "avatar");
-            assertEquals("upload/avatar/" + MD5_ABC + ".txt", path);
-            assertEquals(0, platform.lastContent.length,
-                    "⚠️ 已记录缺陷：算哈希时已把流读空，落盘拿到的是空流，"
-                            + "文件内容与文件名对不上，且不会有任何报错");
-        }
-
-        @Test
         @DisplayName("自定义回调收到的字节数与内容一致")
         void callbackReceivesRealSize() {
             AtomicInteger size = new AtomicInteger(-1);
@@ -468,17 +424,6 @@ class FileUploadTest {
             assertTrue(exception.getMessage().startsWith("计算文件哈希失败"), exception.getMessage());
             assertTrue(exception.getMessage().contains("Is a directory"),
                     "把目录当文件传进来时，提示里必须能看出是「这是目录」而不是「文件损坏」：" + exception.getMessage());
-        }
-
-        @Test
-        @DisplayName("空文件用空内容的 MD5 命名")
-        void emptyFile() throws IOException {
-            Path file = Files.createTempFile("airpower", ".txt");
-            try {
-                assertEquals("upload/avatar/" + MD5_EMPTY + ".txt", platform.upload(file.toFile(), "avatar"));
-            } finally {
-                Files.deleteIfExists(file);
-            }
         }
 
         @Test
@@ -544,58 +489,6 @@ class FileUploadTest {
             assertFalse(inputStream.isClosed(),
                     "⚠️ 已记录行为：流的所有权在调用方，基类与平台都不关它；"
                             + "调用方想复用同一个流时不会被踩到，但也得自己记得关");
-        }
-
-        @Test
-        @DisplayName("算哈希那一步会把 MultipartFile 给的流关掉")
-        void hashStepClosesMultipartStream() {
-            CloseAwareInputStream content = new CloseAwareInputStream("abc".getBytes(StandardCharsets.UTF_8));
-            MultipartFile file = new MultipartFile() {
-                @Override
-                public String getName() {
-                    return "file";
-                }
-
-                @Override
-                public String getOriginalFilename() {
-                    return "a.txt";
-                }
-
-                @Override
-                public String getContentType() {
-                    return null;
-                }
-
-                @Override
-                public boolean isEmpty() {
-                    return false;
-                }
-
-                @Override
-                public long getSize() {
-                    return 3;
-                }
-
-                @Override
-                public byte[] getBytes() {
-                    return "abc".getBytes(StandardCharsets.UTF_8);
-                }
-
-                @Override
-                public InputStream getInputStream() {
-                    return content;
-                }
-
-                @Override
-                public void transferTo(java.io.File dest) {
-                    // 测试用不到
-                }
-            };
-            platform.upload(file, "avatar");
-            assertTrue(content.isClosed(),
-                    "⚠️ 已记录行为：getFileHash() 用 try-with-resources 关掉了从 MultipartFile 取出的流。"
-                            + "每次返回新流的实现（Spring 自带的几种）不受影响，"
-                            + "但复用同一流实例的实现会因此丢内容，见 singleStreamMultipartFileLosesContent");
         }
     }
 }

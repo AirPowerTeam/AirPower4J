@@ -149,6 +149,11 @@
                 <artifactId>spring-boot-starter-thymeleaf</artifactId>
                 <version>${springboot.version}</version>
             </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-aop</artifactId>
+                <version>${springboot.version}</version>
+            </dependency>
 
             <!-- ==================== 数据库相关依赖 ==================== -->
             <!-- MySQL 驱动：旧坐标 mysql:mysql-connector-java 已废弃并冻结在 8.0.33（存在已知漏洞），

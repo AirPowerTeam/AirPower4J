@@ -10,7 +10,6 @@ import cn.hamm.airpower.api.curd.CurdController;
 import cn.hamm.airpower.api.permission.PermissionUtil;
 import cn.hamm.airpower.api.query.page.QueryPageResponse;
 import cn.hamm.airpower.core.Json;
-import cn.hamm.airpower.core.StringUtil;
 import cn.hamm.airpower.core.TraceUtil;
 import cn.hamm.airpower.core.access.AccessTokenUtil;
 import cn.hamm.airpower.core.common.RootModel;
@@ -60,11 +59,8 @@ public class ApiHelper {
      * <h2>方法调用前</h2>
      *
      * @param method 请求的方法
-     * @param args   请求的参数
      */
-    public void beforeApiMethodCall(@NotNull Method method, Object[] args) {
-        TraceUtil.setTraceId(getTraceId(request));
-        printRequestLog(method, args);
+    public void beforeApiMethodCall(@NotNull Method method) {
         Class<?> clazz = method.getDeclaringClass();
         Access access = PermissionUtil.getWhatNeedAccess(clazz, method);
         if (!access.isLogin()) {
@@ -88,23 +84,6 @@ public class ApiHelper {
         if (access.isAuthorize()) {
             accessInterceptor.checkUserPermission(verifiedToken, PermissionUtil.getPermissionIdentity(clazz, method));
         }
-    }
-
-    /**
-     * <h2>获取 TraceId</h2>
-     *
-     * @param request 请求
-     * @return TraceId
-     */
-    private String getTraceId(@NotNull HttpServletRequest request) {
-        Boolean traceInHeader = apiConfig.getTraceInHeader();
-        if (Objects.nonNull(traceInHeader) && traceInHeader) {
-            String traceId = request.getHeader(HttpConstant.Header.TRACE_ID);
-            if (StringUtil.hasText(traceId)) {
-                return traceId;
-            }
-        }
-        return UUID.randomUUID().toString();
     }
 
     /**
@@ -144,7 +123,7 @@ public class ApiHelper {
      * @param method 请求的方法
      * @param args   请求的参数
      */
-    private void printRequestLog(Method method, Object[] args) {
+    public void printRequestLog(Method method, Object[] args) {
         Map<String, Object> mapLogs = new HashMap<>();
         Map<String, Object> headers = getHeaderMap();
         mapLogs.put("headers", headers);
@@ -214,10 +193,7 @@ public class ApiHelper {
         if (args.length == 0) {
             return request;
         }
-        if (args.length > 1) {
-            log.warn("请求参数数量异常：{}", args.length);
-        }
-        return Json.toString(args[0]);
+        return Json.toString(Arrays.stream(args).toList());
     }
 
     /**

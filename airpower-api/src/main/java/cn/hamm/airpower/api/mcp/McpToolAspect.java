@@ -1,8 +1,10 @@
 package cn.hamm.airpower.api.mcp;
 
+import cn.hamm.airpower.api.RequestUtil;
 import cn.hamm.airpower.api.base.ApiHelper;
 import cn.hamm.airpower.core.StringUtil;
 import cn.hamm.airpower.core.TraceUtil;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -28,6 +30,9 @@ public class McpToolAspect {
     @Autowired
     private ApiHelper apiHelper;
 
+    @Autowired
+    private HttpServletRequest request;
+
     /**
      * <h2>环绕通知</h2>
      */
@@ -42,7 +47,11 @@ public class McpToolAspect {
         }
         Object[] args = joinPoint.getArgs();
         String params = String.join(",", Arrays.stream(args).map(String::valueOf).toArray(String[]::new));
-        log.info("[MCP][TOOL][call] {}({})", name, params);
+        log.info("Request: {} {} {} {} ({})",
+                request.getMethod(),
+                request.getRequestURI(),
+                RequestUtil.getIpAddress(request),
+                name, params);
         apiHelper.beforeApiMethodCall(method);
         Object body = joinPoint.proceed();
         return apiHelper.afterMethodCall(method, body, null);

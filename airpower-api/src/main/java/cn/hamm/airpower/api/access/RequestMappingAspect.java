@@ -51,7 +51,7 @@ public class RequestMappingAspect {
      */
     private Object before(@NotNull ProceedingJoinPoint joinPoint) throws Throwable {
         Method method = ((MethodSignature) joinPoint.getSignature()).getMethod();
-        apiHelper.beforeApiMethodCall(method);
+        apiHelper.beforeApiMethodCall(method, joinPoint.getArgs());
         Object body = joinPoint.proceed();
         Object controller = joinPoint.getTarget();
         return apiHelper.afterMethodCall(method, body, controller);

@@ -29,10 +29,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
-import org.springframework.web.util.ContentCachingRequestWrapper;
 
 import java.lang.reflect.Method;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /**
@@ -62,9 +60,11 @@ public class ApiHelper {
      * <h2>方法调用前</h2>
      *
      * @param method 请求的方法
+     * @param args   请求的参数
      */
-    public void beforeApiMethodCall(@NotNull Method method) {
+    public void beforeApiMethodCall(@NotNull Method method, Object[] args) {
         TraceUtil.setTraceId(getTraceId(request));
+        printRequestLog(method, args);
         Class<?> clazz = method.getDeclaringClass();
         Access access = PermissionUtil.getWhatNeedAccess(clazz, method);
         if (!access.isLogin()) {
@@ -120,42 +120,51 @@ public class ApiHelper {
             response.addHeader(HttpConstant.Header.TRACE_ID, TraceUtil.getTraceId());
         }
         if (body instanceof String string) {
-            printLog(method, string);
+            printResponseLog(method, string);
             return string;
         }
         if (Objects.nonNull(controller)) {
             body = getResponseBody(body, (ApiController) controller, method);
-            printLog(method, Json.toString(body));
+            printResponseLog(method, Json.toString(body));
             return body;
         }
         if (body instanceof RootModel model) {
             model.desensitize();
             model.excludeNotMeta();
-            printLog(method, Json.toString(model));
+            printResponseLog(method, Json.toString(model));
             return model;
         }
-        printLog(method, Json.toString(body));
+        printResponseLog(method, Json.toString(body));
         return body;
     }
 
     /**
-     * 打印请求响应日志
+     * 打印请求日志
      *
-     * @param method   请求的方法
-     * @param response 响应的包体
+     * @param method 请求的方法
+     * @param args   请求的参数
      */
-    private void printLog(Method method, String response) {
+    private void printRequestLog(Method method, Object[] args) {
         Map<String, Object> mapLogs = new HashMap<>();
         Map<String, Object> headers = getHeaderMap();
         mapLogs.put("headers", headers);
-        mapLogs.put("request", getRequestString(method));
-        mapLogs.put("response", getResponseString(method, response));
-        log.info("请求响应: {} {} {} {}",
+        mapLogs.put("request", getRequestString(method, args));
+        log.info("Request: {} {} {} {}",
                 request.getMethod(),
                 request.getRequestURI(),
                 RequestUtil.getIpAddress(request),
                 Json.toString(mapLogs)
         );
+    }
+
+    /**
+     * 打印响应日志
+     *
+     * @param method   请求的方法
+     * @param response 响应的包体
+     */
+    private void printResponseLog(Method method, String response) {
+        log.info("Response: {}", getResponseString(method, response));
     }
 
     /**
@@ -184,9 +193,10 @@ public class ApiHelper {
      * 获取请求包体
      *
      * @param method 请求的方法
+     * @param args   请求参数
      * @return 请求包体，全局关闭、方法标记禁用或请求未被包装时返回空串
      */
-    private String getRequestString(Method method) {
+    private @NotNull String getRequestString(Method method, Object[] args) {
         String request = "";
         if (!apiConfig.getRequestLog()) {
             return request;
@@ -198,24 +208,16 @@ public class ApiHelper {
                 return request;
             }
         }
-        return getRequestBody();
-    }
-
-    /**
-     * 获取请求体
-     *
-     * @return 请求体
-     * @apiNote 只能读到 {@code ContentCachingRequestWrapper} 缓存下来的内容，
-     * 请求必须经过 {@code RequestFilter} 包装，否则恒返回空串
-     */
-    protected String getRequestBody() {
-        String requestBody = "";
-        // 判断是否是包装过的请求
-        if (request instanceof ContentCachingRequestWrapper wrappedRequest) {
-            byte[] bodyBytes = wrappedRequest.getContentAsByteArray();
-            requestBody = new String(bodyBytes, StandardCharsets.UTF_8);
+        if (Objects.isNull(args)) {
+            return request;
         }
-        return requestBody;
+        if (args.length == 0) {
+            return request;
+        }
+        if (args.length > 1) {
+            log.warn("请求参数数量异常：{}", args.length);
+        }
+        return Json.toString(args[0]);
     }
 
     /**

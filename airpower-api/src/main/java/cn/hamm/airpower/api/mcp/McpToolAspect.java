@@ -41,7 +41,7 @@ public class McpToolAspect {
         Object[] args = joinPoint.getArgs();
         String params = String.join(",", Arrays.stream(args).map(String::valueOf).toArray(String[]::new));
         log.info("[MCP][TOOL][call] {}({})", name, params);
-        apiHelper.beforeApiMethodCall(method);
+        apiHelper.beforeApiMethodCall(method, args);
         Object body = joinPoint.proceed();
         return apiHelper.afterMethodCall(method, body, null);
     }

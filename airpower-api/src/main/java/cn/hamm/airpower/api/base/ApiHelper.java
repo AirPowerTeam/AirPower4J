@@ -114,7 +114,7 @@ public class ApiHelper {
      * @param body   响应的包体
      * @return 响应的包体
      */
-    public Object afterMethodCall(Method method, Object body, boolean isMcp) {
+    public Object afterMethodCall(Method method, Object body, Object controller) {
         if (apiConfig.getTraceInHeader()) {
             // header 传递 Trace_ID
             response.addHeader(HttpConstant.Header.TRACE_ID, TraceUtil.getTraceId());
@@ -123,9 +123,8 @@ public class ApiHelper {
             printLog(method, string);
             return string;
         }
-        if (!isMcp) {
-            // todo
-            body = getResponseBody(body, null, method);
+        if (Objects.nonNull(controller)) {
+            body = getResponseBody(body, (ApiController) controller, method);
             printLog(method, Json.toString(body));
             return body;
         }

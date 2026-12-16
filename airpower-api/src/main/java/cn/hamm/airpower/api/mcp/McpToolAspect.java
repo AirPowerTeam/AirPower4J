@@ -43,6 +43,6 @@ public class McpToolAspect {
         log.info("[MCP][TOOL][call] {}({})", name, params);
         apiHelper.beforeApiMethodCall(method);
         Object body = joinPoint.proceed();
-        return apiHelper.afterMethodCall(method, body, true);
+        return apiHelper.afterMethodCall(method, body, null);
     }
 }

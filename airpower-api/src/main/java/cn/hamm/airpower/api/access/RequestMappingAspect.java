@@ -53,7 +53,6 @@ public class RequestMappingAspect {
         Method method = ((MethodSignature) joinPoint.getSignature()).getMethod();
         apiHelper.beforeApiMethodCall(method);
         Object body = joinPoint.proceed();
-        apiHelper.afterMethodCall(method, body, false);
-        return body;
+        return apiHelper.afterMethodCall(method, body, false);
     }
 }

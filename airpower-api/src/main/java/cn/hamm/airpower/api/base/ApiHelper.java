@@ -63,7 +63,7 @@ public class ApiHelper {
      *
      * @param method 请求的方法
      */
-    public void beforeApiMethodCall(Method method) {
+    public void beforeApiMethodCall(@NotNull Method method) {
         TraceUtil.setTraceId(getTraceId(request));
         Class<?> clazz = method.getDeclaringClass();
         Access access = PermissionUtil.getWhatNeedAccess(clazz, method);

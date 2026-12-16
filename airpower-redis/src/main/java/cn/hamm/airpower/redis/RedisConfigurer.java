@@ -65,6 +65,7 @@ public class RedisConfigurer implements CachingConfigurer {
         return (target, method, params) -> {
             StringBuilder builder = new StringBuilder()
                     .append(target.getClass().getName())
+                    .append(".")
                     .append(method.getName());
             Arrays.stream(params).map(Object::toString).forEach(builder::append);
             return builder.toString();

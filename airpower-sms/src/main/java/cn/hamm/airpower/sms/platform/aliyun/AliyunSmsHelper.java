@@ -87,7 +87,7 @@ public class AliyunSmsHelper extends AbstractSmsFactory {
         try {
             SendSmsResponse response = client.sendSmsWithOptions(sendSmsRequest, new RuntimeOptions());
             SendSmsResponseBody body = response.getBody();
-            log.error(LOG_PREFIX + "发送短信 {} {} {} {}", templateCode, signName, phoneNumbers, body);
+            log.info(LOG_PREFIX + "发送短信 {} {} {} {}", templateCode, signName, phoneNumbers, body);
             if (SMS_SUCCESS.equalsIgnoreCase(body.code)) {
                 log.info(LOG_PREFIX + "发送成功");
                 return;

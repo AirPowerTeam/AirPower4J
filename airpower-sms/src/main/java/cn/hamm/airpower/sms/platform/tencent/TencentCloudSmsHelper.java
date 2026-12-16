@@ -74,7 +74,7 @@ public class TencentCloudSmsHelper extends AbstractSmsFactory {
             }
             req.setPhoneNumberSet(phoneNumberSet);
             SendSmsResponse res = client.SendSms(req);
-            log.error(LOG_PREFIX + "发送短信 {} {} {} {}", templateCode, signName, phoneNumbers, res);
+            log.info(LOG_PREFIX + "发送短信 {} {} {} {}", templateCode, signName, phoneNumbers, res);
             log.info(LOG_PREFIX + "发送成功");
         } catch (TencentCloudSDKException e) {
             log.error(LOG_PREFIX + "{}", e.getMessage(), e);

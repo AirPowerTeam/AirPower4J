@@ -150,6 +150,9 @@ public abstract class AbstractFilePlatformFactory {
         PARAM_INVALID.whenEmpty(fileName, "文件名不能为空");
         relativeDirectory = FileUtil.formatDirectory(relativeDirectory);
         try {
+            if (inputStream.available() <= 0) {
+                throw new ServiceException("文件输入流为空");
+            }
             if (Objects.nonNull(fileSizeLimit)) {
                 fileSizeLimit.accept(inputStream.available());
             } else {
@@ -276,7 +279,7 @@ public abstract class AbstractFilePlatformFactory {
         try {
             return upload(new FileInputStream(file), relativeDirectory, fileName, fileSizeLimit);
         } catch (IOException e) {
-            throw new ServiceException("上传文件失败，");
+            throw new ServiceException("上传文件失败，" + e.getMessage());
         }
     }
 

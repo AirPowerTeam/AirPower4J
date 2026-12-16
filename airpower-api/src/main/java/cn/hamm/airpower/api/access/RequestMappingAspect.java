@@ -38,6 +38,35 @@ public class RequestMappingAspect {
     /**
      * <h2>前置通知</h2>
      */
+    private Object before(@NotNull ProceedingJoinPoint joinPoint) throws Throwable {
+        Method method = ((MethodSignature) joinPoint.getSignature()).getMethod();
+        TraceUtil.setTraceId(getTraceId());
+        apiHelper.printRequestLog(method, joinPoint.getArgs());
+        apiHelper.beforeApiMethodCall(method);
+        Object body = joinPoint.proceed();
+        Object controller = joinPoint.getTarget();
+        return apiHelper.afterMethodCall(method, body, controller);
+    }
+
+    /**
+     * <h2>获取 TraceId</h2>
+     *
+     * @return TraceId
+     */
+    private String getTraceId() {
+        Boolean traceInHeader = apiConfig.getTraceInHeader();
+        if (Objects.nonNull(traceInHeader) && traceInHeader) {
+            String traceId = request.getHeader(HttpConstant.Header.TRACE_ID);
+            if (StringUtil.hasText(traceId)) {
+                return traceId;
+            }
+        }
+        return UUID.randomUUID().toString();
+    }
+
+    /**
+     * <h2>前置通知</h2>
+     */
     @Around("@annotation(org.springframework.web.bind.annotation.RequestMapping)")
     public Object beforeRequest(@NotNull ProceedingJoinPoint joinPoint) throws Throwable {
         return before(joinPoint);
@@ -62,30 +91,24 @@ public class RequestMappingAspect {
     /**
      * <h2>前置通知</h2>
      */
-    private Object before(@NotNull ProceedingJoinPoint joinPoint) throws Throwable {
-        Method method = ((MethodSignature) joinPoint.getSignature()).getMethod();
-        TraceUtil.setTraceId(getTraceId());
-        apiHelper.printRequestLog(method, joinPoint.getArgs());
-        apiHelper.beforeApiMethodCall(method);
-        Object body = joinPoint.proceed();
-        Object controller = joinPoint.getTarget();
-        return apiHelper.afterMethodCall(method, body, controller);
+    @Around("@annotation(org.springframework.web.bind.annotation.PutMapping)")
+    public Object beforePut(@NotNull ProceedingJoinPoint joinPoint) throws Throwable {
+        return before(joinPoint);
     }
 
+    /**
+     * <h2>前置通知</h2>
+     */
+    @Around("@annotation(org.springframework.web.bind.annotation.DeleteMapping)")
+    public Object beforeDelete(@NotNull ProceedingJoinPoint joinPoint) throws Throwable {
+        return before(joinPoint);
+    }
 
     /**
-     * <h2>获取 TraceId</h2>
-     *
-     * @return TraceId
+     * <h2>前置通知</h2>
      */
-    private String getTraceId() {
-        Boolean traceInHeader = apiConfig.getTraceInHeader();
-        if (Objects.nonNull(traceInHeader) && traceInHeader) {
-            String traceId = request.getHeader(HttpConstant.Header.TRACE_ID);
-            if (StringUtil.hasText(traceId)) {
-                return traceId;
-            }
-        }
-        return UUID.randomUUID().toString();
+    @Around("@annotation(org.springframework.web.bind.annotation.PatchMapping)")
+    public Object beforePatch(@NotNull ProceedingJoinPoint joinPoint) throws Throwable {
+        return before(joinPoint);
     }
 }

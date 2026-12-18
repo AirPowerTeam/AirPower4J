@@ -6,6 +6,7 @@ import cn.hamm.airpower.core.StringUtil;
 import cn.hamm.airpower.core.TraceUtil;
 import cn.hamm.airpower.core.http.HttpConstant;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
@@ -13,8 +14,11 @@ import org.aspectj.lang.reflect.MethodSignature;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.RequestBody;
 
+import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -23,6 +27,7 @@ import java.util.UUID;
  *
  * @author Hamm.cn
  */
+@Slf4j
 @Aspect
 @Component
 public class RequestMappingAspect {
@@ -41,7 +46,23 @@ public class RequestMappingAspect {
     private Object before(@NotNull ProceedingJoinPoint joinPoint) throws Throwable {
         Method method = ((MethodSignature) joinPoint.getSignature()).getMethod();
         TraceUtil.setTraceId(getTraceId());
-        apiHelper.printRequestLog(method, joinPoint.getArgs());
+        Object[] args = joinPoint.getArgs();
+
+        // 获取标记了 @RequestBody 的那个参数
+        Object requestBody = null;
+        Annotation[][] parameterAnnotations = method.getParameterAnnotations();
+        for (int i = 0; i < parameterAnnotations.length; i++) {
+            for (Annotation annotation : parameterAnnotations[i]) {
+                if (annotation instanceof RequestBody) {
+                    requestBody = args[i];
+                    break;
+                }
+            }
+            if (Objects.nonNull(requestBody)) {
+                break;
+            }
+        }
+        apiHelper.printRequestLog(method, requestBody);
         apiHelper.beforeApiMethodCall(method);
         Object body = joinPoint.proceed();
         Object controller = joinPoint.getTarget();

@@ -121,13 +121,13 @@ public class ApiHelper {
      * 打印请求日志
      *
      * @param method 请求的方法
-     * @param args   请求的参数
+     * @param body   请求的参数
      */
-    public void printRequestLog(Method method, Object[] args) {
+    public void printRequestLog(Method method, Object body) {
         Map<String, Object> mapLogs = new HashMap<>();
         Map<String, Object> headers = getHeaderMap();
         mapLogs.put("headers", headers);
-        mapLogs.put("request", getRequestString(method, args));
+        mapLogs.put("request", getRequestString(method, body));
         log.info("Request: {} {} {} {}",
                 request.getMethod(),
                 request.getRequestURI(),
@@ -172,10 +172,10 @@ public class ApiHelper {
      * 获取请求包体
      *
      * @param method 请求的方法
-     * @param args   请求参数
+     * @param body   请求参数
      * @return 请求包体，全局关闭、方法标记禁用或请求未被包装时返回空串
      */
-    private @NotNull String getRequestString(Method method, Object[] args) {
+    private @NotNull String getRequestString(Method method, Object body) {
         String request = "";
         if (!apiConfig.getRequestLog()) {
             return request;
@@ -187,13 +187,10 @@ public class ApiHelper {
                 return request;
             }
         }
-        if (Objects.isNull(args)) {
+        if (Objects.isNull(body)) {
             return request;
         }
-        if (args.length == 0) {
-            return request;
-        }
-        return Json.toString(Arrays.stream(args).toList());
+        return Json.toString(body);
     }
 
     /**

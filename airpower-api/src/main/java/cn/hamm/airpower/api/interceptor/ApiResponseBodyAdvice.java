@@ -3,7 +3,6 @@ package cn.hamm.airpower.api.interceptor;
 import cn.hamm.airpower.api.base.ApiController;
 import cn.hamm.airpower.api.base.ApiHelper;
 import jakarta.servlet.http.HttpServletRequest;
-import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.MethodParameter;
@@ -27,7 +26,6 @@ import java.nio.charset.StandardCharsets;
  * @apiNote 承担原 {@code RequestMappingAspect} 的「调用后」职责：打印请求日志、响应脱敏与响应日志。
  * 基于 MVC 的 {@link ResponseBodyAdvice} 而非 AOP 代理，{@code final} 的接口方法同样生效。
  */
-@Slf4j
 @RestControllerAdvice
 public class ApiResponseBodyAdvice implements ResponseBodyAdvice<Object> {
     @Autowired
@@ -42,10 +40,10 @@ public class ApiResponseBodyAdvice implements ResponseBodyAdvice<Object> {
     public Object beforeBodyWrite(
             Object body,
             MethodParameter returnType,
-            MediaType selectedContentType,
-            Class selectedConverterType,
-            ServerHttpRequest serverRequest,
-            ServerHttpResponse serverResponse
+            @NotNull MediaType selectedContentType,
+            @NotNull Class selectedConverterType,
+            @NotNull ServerHttpRequest serverRequest,
+            @NotNull ServerHttpResponse serverResponse
     ) {
         Method method = returnType.getMethod();
         // 请求日志依赖 RequestCacheFilter 缓存的请求体；此刻 Controller 已消费过 body，缓存可读

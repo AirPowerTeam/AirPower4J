@@ -51,7 +51,7 @@ public class RequestCacheFilter implements Filter {
             filterChain.doFilter(servletRequest, servletResponse);
         } catch (Exception e) {
             // 过滤器抛出的异常无法交给 @ControllerAdvice 统一处理，只能记日志
-            log.error(e.getMessage(), e);
+            log.error("请求出现异常: {}",e.getMessage(), e);
         }
     }
 }

@@ -1,6 +1,5 @@
 package cn.hamm.airpower.api.access;
 
-
 import cn.hamm.airpower.core.access.AccessTokenUtil;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;

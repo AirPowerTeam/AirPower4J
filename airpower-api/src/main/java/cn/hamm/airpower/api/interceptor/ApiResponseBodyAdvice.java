@@ -11,8 +11,6 @@ import org.springframework.http.server.ServerHttpRequest;
 import org.springframework.http.server.ServerHttpResponse;
 import org.springframework.http.server.ServletServerHttpRequest;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.method.HandlerMethod;
-import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 import org.springframework.web.util.ContentCachingRequestWrapper;
 
@@ -79,12 +77,9 @@ public class ApiResponseBodyAdvice implements ResponseBodyAdvice<Object> {
         if (!(serverRequest instanceof ServletServerHttpRequest servletRequest)) {
             return null;
         }
-        Object handler = servletRequest.getServletRequest().getAttribute(HandlerMapping.BEST_MATCHING_HANDLER_ATTRIBUTE);
-        if (!(handler instanceof HandlerMethod handlerMethod)) {
-            return null;
-        }
-        Object bean = handlerMethod.getBean();
-        // 异常路径下 handler 可能是非控制器 bean（如异常处理器），只处理 ApiController
+        // 控制器实例由 ApiInterceptor.preHandle 缓存；此处 BEST_MATCHING_HANDLER_ATTRIBUTE 已被清除
+        Object bean = servletRequest.getServletRequest().getAttribute(ApiInterceptor.API_CONTROLLER_ATTRIBUTE);
+        // 异常路径或非控制器请求下属性为空，只处理 ApiController
         return bean instanceof ApiController ? bean : null;
     }
 }

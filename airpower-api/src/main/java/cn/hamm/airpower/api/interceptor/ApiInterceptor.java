@@ -25,6 +25,11 @@ import java.util.UUID;
  */
 @Component
 public class ApiInterceptor implements HandlerInterceptor {
+    /**
+     * 响应阶段读取控制器实例的请求属性名
+     */
+    public static final String API_CONTROLLER_ATTRIBUTE = ApiInterceptor.class.getName() + ".controller";
+
     @Autowired
     private ApiHelper apiHelper;
 
@@ -45,6 +50,9 @@ public class ApiInterceptor implements HandlerInterceptor {
         }
         Method method = handlerMethod.getMethod();
         TraceUtil.setTraceId(getTraceId());
+        // 缓存控制器实例，供响应增强阶段做脱敏/白名单处理
+        // （beforeBodyWrite 阶段 BEST_MATCHING_HANDLER_ATTRIBUTE 已被清除）
+        request.setAttribute(API_CONTROLLER_ATTRIBUTE, handlerMethod.getBean());
         apiHelper.beforeApiMethodCall(method, handlerMethod.getBeanType());
         return true;
     }

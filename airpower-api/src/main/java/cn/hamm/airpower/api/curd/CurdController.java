@@ -89,7 +89,7 @@ public class CurdController<
      * 添加一条新数据接口
      *
      * @param source 提交的实体
-     * @return 仅含 ID 的新实体（可被 {@link #afterAdd(long)} 定制）
+     * @return 新增后的实体（由 {@link #afterAdd(long)} 定制）
      * @apiNote 接口方法为 {@code final} 不允许重写，业务逻辑放在 {@code beforeXxx} / {@code afterXxx} 钩子中
      * @see #beforeAdd(E)
      * @see #afterAdd(long)
@@ -101,18 +101,18 @@ public class CurdController<
         source = beforeAdd(source);
         source.excludeReadOnly();
         long id = service.add(source);
-        return afterAdd(id);
+        return Json.data(afterAdd(id), "添加成功");
     }
 
     /**
-     * 新增后置方法：定制新增接口的响应
+     * 新增后置方法：定制新增接口的响应数据
      *
      * @param id 新增数据的 ID
-     * @return 响应包体，默认返回仅含 ID 的实体
+     * @return 响应数据，默认返回仅含 ID 的实体，由 {@link #add(E)} 统一包装成响应
      * @apiNote 子类可重写以返回明文令牌、密钥等仅创建时可见的敏感信息
      */
-    protected Json afterAdd(long id) {
-        return Json.data(service.getEntityInstance(id), "添加成功");
+    protected E afterAdd(long id) {
+        return service.getEntityInstance(id);
     }
 
     /**

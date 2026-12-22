@@ -59,9 +59,19 @@ public class ApiHelper {
      * <h2>方法调用前</h2>
      *
      * @param method 请求的方法
+     * @apiNote 声明类可能是框架基类（final 接口方法），权限配置应取实际控制器类
      */
     public void beforeApiMethodCall(@NotNull Method method) {
-        Class<?> clazz = method.getDeclaringClass();
+        beforeApiMethodCall(method, method.getDeclaringClass());
+    }
+
+    /**
+     * <h2>方法调用前</h2>
+     *
+     * @param method 请求的方法
+     * @param clazz  实际处理请求的控制器类
+     */
+    public void beforeApiMethodCall(@NotNull Method method, @NotNull Class<?> clazz) {
         Access access = PermissionUtil.getWhatNeedAccess(clazz, method);
         if (!access.isLogin()) {
             // 无需登录即视为有权限，不校验 RBAC
@@ -102,8 +112,8 @@ public class ApiHelper {
             printResponseLog(method, string);
             return string;
         }
-        if (Objects.nonNull(controller)) {
-            body = getResponseBody(body, (ApiController) controller, method);
+        if (controller instanceof ApiController apiController) {
+            body = getResponseBody(body, apiController, method);
             printResponseLog(method, Json.toString(body));
             return body;
         }

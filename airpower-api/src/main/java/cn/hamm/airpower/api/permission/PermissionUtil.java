@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -102,6 +103,19 @@ public class PermissionUtil {
         if (Objects.nonNull(permissionMethod)) {
             access.setLogin(permissionMethod.login());
             access.setAuthorize(permissionMethod.login() && permissionMethod.authorize());
+        } else {
+            // 方法无 @Permission 时，退回类级 @PermissionConfig 按方法名声明的例外
+            // （框架接口 final 化后子控制器无法重写方法，方法级注解无处可加）
+            PermissionConfig config = clazz.getAnnotation(PermissionConfig.class);
+            if (Objects.nonNull(config)) {
+                String methodName = method.getName();
+                if (Arrays.asList(config.loginFalse()).contains(methodName)) {
+                    access.setLogin(false);
+                    access.setAuthorize(false);
+                } else if (Arrays.asList(config.authorizeFalse()).contains(methodName)) {
+                    access.setAuthorize(false);
+                }
+            }
         }
         return access;
     }

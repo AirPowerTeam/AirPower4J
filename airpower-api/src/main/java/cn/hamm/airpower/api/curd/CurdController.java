@@ -31,8 +31,8 @@ import static cn.hamm.airpower.api.curd.ICurdAction.*;
  * @author Hamm.cn
  * @apiNote 提供 {@link Extends} 黑白名单来裁剪子控制器暴露的接口，同时提供
  * 前置/后置钩子供子控制器重写
- * @apiNote 钩子不推荐重写接口方法本身。接口方法可被 {@link Extends} 继承或排除，
- * 业务逻辑应放进 {@code beforeXxx} / {@code afterXxx}，这样接口的可用性与业务解耦
+ * @apiNote 所有接口方法均为 {@code final} 不允许重写，业务逻辑必须放进 {@code beforeXxx} / {@code afterXxx} 钩子，
+ * 这样接口的可用性与业务解耦，且统一受 MVC 拦截器保护
  */
 @Permission
 public class CurdController<
@@ -50,7 +50,7 @@ public class CurdController<
      */
     @Description("创建导出任务")
     @PostMapping("export")
-    public Json export(@RequestBody QueryListRequest<E> queryListRequest) {
+    public final Json export(@RequestBody QueryListRequest<E> queryListRequest) {
         Curd.Export.checkApiAvailable(this);
         QueryPageRequest<E> queryPageRequest = new QueryPageRequest<>();
         queryPageRequest.setFilter(queryListRequest.getFilter());
@@ -80,7 +80,7 @@ public class CurdController<
     @Description("查询异步导出结果")
     @PostMapping("queryExport")
     @Permission(authorize = false)
-    public Json queryExport(@RequestBody @Validated QueryExport queryExport) {
+    public final Json queryExport(@RequestBody @Validated QueryExport queryExport) {
         Curd.QueryExport.checkApiAvailable(this);
         return Json.data(service.queryExport(queryExport), "请下载导出的文件");
     }
@@ -89,17 +89,29 @@ public class CurdController<
      * 添加一条新数据接口
      *
      * @param source 提交的实体
-     * @return 仅含 ID 的新实体
-     * @apiNote 可被子控制器类注解 {@link Extends} 继承或忽略，不建议重写，可使用前后置方法来处理业务逻辑。
+     * @return 仅含 ID 的新实体（可被 {@link #afterAdd(long)} 定制）
+     * @apiNote 接口方法为 {@code final} 不允许重写，业务逻辑放在 {@code beforeXxx} / {@code afterXxx} 钩子中
      * @see #beforeAdd(E)
+     * @see #afterAdd(long)
      */
     @Description("添加")
     @PostMapping("add")
-    public Json add(@RequestBody @Validated(WhenAdd.class) E source) {
+    public final Json add(@RequestBody @Validated(WhenAdd.class) E source) {
         Curd.Add.checkApiAvailable(this);
         source = beforeAdd(source);
         source.excludeReadOnly();
         long id = service.add(source);
+        return afterAdd(id);
+    }
+
+    /**
+     * 新增后置方法：定制新增接口的响应
+     *
+     * @param id 新增数据的 ID
+     * @return 响应包体，默认返回仅含 ID 的实体
+     * @apiNote 子类可重写以返回明文令牌、密钥等仅创建时可见的敏感信息
+     */
+    protected Json afterAdd(long id) {
         return Json.data(service.getEntityInstance(id), "添加成功");
     }
 
@@ -108,12 +120,12 @@ public class CurdController<
      *
      * @param source 提交的实体，仅校验 {@link WhenUpdate} 分组
      * @return 仅含 ID 的实体
-     * @apiNote 可被子控制器类注解 {@link Extends} 继承或忽略，不建议重写，可使用前后置方法来处理业务逻辑。
+     * @apiNote 可被子控制器类注解 {@link Extends} 继承或忽略，业务逻辑放在 {@code beforeXxx} / {@code afterXxx} 钩子中。
      * @see #beforeUpdate(E)
      */
     @Description("修改")
     @PostMapping("update")
-    public Json update(@RequestBody @Validated(WhenUpdate.class) @NotNull E source) {
+    public final Json update(@RequestBody @Validated(WhenUpdate.class) @NotNull E source) {
         Curd.Update.checkApiAvailable(this);
         source = beforeUpdate(source);
         source.excludeReadOnly();
@@ -126,12 +138,12 @@ public class CurdController<
      *
      * @param source 提交的实体，仅校验 {@link WhenIdRequired} 分组
      * @return 仅含 ID 的实体
-     * @apiNote 可被子控制器类注解 {@link Extends} 继承或忽略，不建议重写，可使用前后置方法来处理业务逻辑。
+     * @apiNote 可被子控制器类注解 {@link Extends} 继承或忽略，业务逻辑放在 {@code beforeXxx} / {@code afterXxx} 钩子中。
      * @see #beforeDelete(E)
      */
     @Description("删除")
     @PostMapping("delete")
-    public Json delete(@RequestBody @Validated(WhenIdRequired.class) @NotNull E source) {
+    public final Json delete(@RequestBody @Validated(WhenIdRequired.class) @NotNull E source) {
         Curd.Delete.checkApiAvailable(this);
         E entity = service.get(source.getId());
         beforeDelete(entity);
@@ -144,12 +156,12 @@ public class CurdController<
      *
      * @param source 提交的实体，仅校验 {@link WhenIdRequired} 分组
      * @return 查到的实体
-     * @apiNote 可被子控制器类注解 {@link Extends} 继承或忽略，不建议重写，可使用前后置方法来处理业务逻辑。
+     * @apiNote 可被子控制器类注解 {@link Extends} 继承或忽略，业务逻辑放在 {@code beforeXxx} / {@code afterXxx} 钩子中。
      * @see #afterGetDetail(E)
      */
     @Description("查询详情")
     @PostMapping("getDetail")
-    public Json getDetail(@RequestBody @Validated(WhenIdRequired.class) @NotNull E source) {
+    public final Json getDetail(@RequestBody @Validated(WhenIdRequired.class) @NotNull E source) {
         Curd.GetDetail.checkApiAvailable(this);
         return Json.data(afterGetDetail(service.get(source.getId())));
     }
@@ -159,12 +171,12 @@ public class CurdController<
      *
      * @param source 提交的实体，仅校验 {@link WhenIdRequired} 分组
      * @return 仅含 ID 的实体
-     * @apiNote 可被子控制器类注解 {@link Extends} 继承或忽略，不建议重写，可使用前后置方法来处理业务逻辑。
+     * @apiNote 可被子控制器类注解 {@link Extends} 继承或忽略，业务逻辑放在 {@code beforeXxx} / {@code afterXxx} 钩子中。
      * @see #beforeDisable(E)
      */
     @Description("禁用")
     @PostMapping("disable")
-    public Json disable(@RequestBody @Validated(WhenIdRequired.class) @NotNull E source) {
+    public final Json disable(@RequestBody @Validated(WhenIdRequired.class) @NotNull E source) {
         Curd.Disable.checkApiAvailable(this);
         long id = source.getId();
         E entity = service.get(id);
@@ -178,12 +190,12 @@ public class CurdController<
      *
      * @param source 提交的实体，仅校验 {@link WhenIdRequired} 分组
      * @return 仅含 ID 的实体
-     * @apiNote 可被子控制器类注解 {@link Extends} 继承或忽略，不建议重写，可使用前后置方法来处理业务逻辑。
+     * @apiNote 可被子控制器类注解 {@link Extends} 继承或忽略，业务逻辑放在 {@code beforeXxx} / {@code afterXxx} 钩子中。
      * @see #beforeEnable(E)
      */
     @Description("启用")
     @PostMapping("enable")
-    public Json enable(@RequestBody @Validated(WhenIdRequired.class) @NotNull E source) {
+    public final Json enable(@RequestBody @Validated(WhenIdRequired.class) @NotNull E source) {
         Curd.Enable.checkApiAvailable(this);
         long id = source.getId();
         E entity = service.get(id);
@@ -197,13 +209,13 @@ public class CurdController<
      *
      * @param queryListRequest 查询请求
      * @return 数据列表
-     * @apiNote 可被子控制器类注解 {@link Extends} 继承或忽略，不建议重写，可使用前后置方法来处理业务逻辑。
+     * @apiNote 可被子控制器类注解 {@link Extends} 继承或忽略，业务逻辑放在 {@code beforeXxx} / {@code afterXxx} 钩子中。
      * @see #beforeGetList(QueryListRequest)
      * @see #afterGetList(List)
      */
     @Description("不分页查询")
     @PostMapping("getList")
-    public Json getList(@RequestBody QueryListRequest<E> queryListRequest) {
+    public final Json getList(@RequestBody QueryListRequest<E> queryListRequest) {
         Curd.GetList.checkApiAvailable(this);
         queryListRequest = requireQueryAndFilterNonNullElse(queryListRequest, new QueryListRequest<>());
         queryListRequest = beforeGetList(queryListRequest);
@@ -215,13 +227,13 @@ public class CurdController<
      *
      * @param queryPageRequest 查询请求
      * @return 分页数据
-     * @apiNote 可被子控制器类注解 {@link Extends} 继承或忽略，不建议重写，可使用前后置方法来处理业务逻辑。
+     * @apiNote 可被子控制器类注解 {@link Extends} 继承或忽略，业务逻辑放在 {@code beforeXxx} / {@code afterXxx} 钩子中。
      * @see #beforeGetPage(QueryPageRequest)
      * @see #afterGetPage(QueryPageResponse)
      */
     @Description("分页查询")
     @PostMapping("getPage")
-    public Json getPage(@RequestBody QueryPageRequest<E> queryPageRequest) {
+    public final Json getPage(@RequestBody QueryPageRequest<E> queryPageRequest) {
         Curd.GetPage.checkApiAvailable(this);
         queryPageRequest = requireQueryAndFilterNonNullElse(queryPageRequest, new QueryPageRequest<>());
         queryPageRequest = beforeGetPage(queryPageRequest);

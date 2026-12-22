@@ -39,7 +39,7 @@ public class ApiResponseBodyAdvice implements ResponseBodyAdvice<Object> {
     @Override
     public Object beforeBodyWrite(
             Object body,
-            MethodParameter returnType,
+            @NotNull MethodParameter returnType,
             @NotNull MediaType selectedContentType,
             @NotNull Class selectedConverterType,
             @NotNull ServerHttpRequest serverRequest,

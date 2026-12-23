@@ -5,6 +5,7 @@ import cn.hamm.airpower.core.common.Meta;
 import cn.hamm.airpower.core.common.ReadOnly;
 import cn.hamm.airpower.core.common.RootModel;
 import cn.hamm.airpower.core.exception.ServiceException;
+import cn.hamm.airpower.core.export.Export;
 import cn.hamm.airpower.core.reflect.Description;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -63,6 +64,7 @@ public class CurdEntity<E extends CurdEntity<E>> extends RootModel
     @GeneratedValue(strategy = IDENTITY)
     @Column(nullable = false, columnDefinition = "bigint UNSIGNED comment 'ID'")
     @Min(value = 0, message = "ID必须大于{value}")
+    @Export(value = Export.Type.NUMBER, sort = 99)
     @NotNull(groups = {ICurdAction.WhenUpdate.class, WhenIdRequired.class}, message = "ID 不能为空")
     @Meta
     private Long id;
@@ -70,16 +72,19 @@ public class CurdEntity<E extends CurdEntity<E>> extends RootModel
     @Description("是否禁用")
     @ReadOnly
     @Column(columnDefinition = "tinyint(1) default 0 comment '是否禁用'")
+    @Export(value = Export.Type.BOOLEAN, sort = -77)
     private Boolean isDisabled;
 
     @Description("创建时间")
     @ReadOnly
     @Column(columnDefinition = "bigint UNSIGNED default 0 comment '创建时间'")
+    @Export(value = Export.Type.DATETIME, sort = -88)
     private Long createTime;
 
     @Description("修改时间")
     @ReadOnly
     @Column(columnDefinition = "bigint UNSIGNED default 0 comment '修改时间'")
+    @Export(value = Export.Type.DATETIME, sort = -99)
     private Long updateTime;
 
     /**

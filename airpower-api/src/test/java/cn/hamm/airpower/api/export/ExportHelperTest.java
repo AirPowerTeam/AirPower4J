@@ -210,10 +210,18 @@ class ExportHelperTest {
     class ExportFilePath {
 
         @Test
+        @DisplayName("默认导出目录为 /tmp")
+        void defaultExportPathIsTmp() {
+            assertEquals("/tmp", new ExportConfig().getExportPath());
+        }
+
+        @Test
         @DisplayName("未配置导出目录时报错")
         void missingExportPathRejected() {
             // 目录为空时直接写文件会写到工作目录，把数据落到意料之外的位置
-            inject(new ExportConfig(), "exportConfig");
+            ExportConfig config = new ExportConfig();
+            config.setExportPath("");
+            inject(config, "exportConfig");
             ServiceException exception = assertThrows(ServiceException.class,
                     () -> exportHelper.getExportFilePath("csv"));
             assertEquals(cn.hamm.airpower.exception.Errors.SERVICE_ERROR.getCode(), exception.getCode());

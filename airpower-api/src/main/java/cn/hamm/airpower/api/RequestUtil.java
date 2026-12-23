@@ -24,7 +24,7 @@ import static cn.hamm.airpower.core.http.HttpConstant.ContentType.MULTIPART_FORM
  * @author Hamm.cn
  */
 @Slf4j
-public class RequestUtil {
+public final class RequestUtil {
     /**
      * 多 IP 地址分隔符
      */

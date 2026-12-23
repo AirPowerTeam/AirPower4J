@@ -39,7 +39,7 @@ import static org.springframework.core.io.support.ResourcePatternResolver.CLASSP
  * 改名或移动类都会让已入库的权限标识失效，需要重新同步权限
  */
 @Slf4j
-public class PermissionUtil {
+public final class PermissionUtil {
     /**
      * {@code Controller}
      */

@@ -31,7 +31,10 @@ import java.util.Objects;
  * @author Hamm.cn
  */
 @Slf4j
-public class CurdUtil {
+public final class CurdUtil {
+
+    private CurdUtil() {
+    }
     /**
      * 扫描实体
      *

@@ -1,6 +1,5 @@
 package cn.hamm.airpower.sms;
 
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -13,7 +12,6 @@ import java.util.Objects;
  * @author Hamm.cn
  */
 @Service
-@Slf4j
 public abstract class AbstractSmsFactory {
     /**
      * 获取短信平台键

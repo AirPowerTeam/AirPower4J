@@ -82,7 +82,7 @@ public class LocalFileHelper extends AbstractFilePlatformFactory {
      * @apiNote 只检查目标<b>本身</b>是不够的：父目录是链接时，
      * 目标自身并不是链接，照样能顺着链接删到根目录之外
      */
-    private void rejectSymbolicLink(Path root, Path target) {
+    private void rejectSymbolicLink(@NotNull Path root, Path target) {
         Path current = root;
         for (Path name : root.relativize(target)) {
             current = current.resolve(name);

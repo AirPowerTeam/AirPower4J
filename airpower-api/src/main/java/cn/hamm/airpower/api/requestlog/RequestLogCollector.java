@@ -15,6 +15,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.Ordered;
@@ -47,8 +49,15 @@ import java.util.regex.PatternSyntaxException;
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
 @Slf4j
 public class RequestLogCollector extends OncePerRequestFilter {
-    /** 单字段最大入库字符数（text 列按 UTF-8 最多 65535 字节，中文按 3 字节估算留足余量） */
+    /**
+     * 单字段最大入库字符数（text 列按 UTF-8 最多 65535 字节，中文按 3 字节估算留足余量）
+     */
     private static final int MAX_CONTENT_LENGTH = 10000;
+
+    /**
+     * 静态资源目录
+     */
+    private static final String STATIC_DIR = "/static";
 
     @Autowired
     private ObjectProvider<IRequestLogWriter> writerProvider;
@@ -61,7 +70,7 @@ public class RequestLogCollector extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(
-            HttpServletRequest request, HttpServletResponse response, FilterChain filterChain
+            @NotNull HttpServletRequest request, @NotNull HttpServletResponse response, @NotNull FilterChain filterChain
     ) throws ServletException, IOException {
         IRequestLogWriter writer = writerProvider.getIfAvailable();
         if (writer == null) {
@@ -70,7 +79,7 @@ public class RequestLogCollector extends OncePerRequestFilter {
         }
         String uri = request.getRequestURI();
         // 所有 /static 路径（导出文件下载等二进制流）及命中 URL 黑名单的请求均不记录
-        if (uri.equals("/static") || uri.startsWith("/static/") || isBlacklisted(uri)) {
+        if (uri.startsWith(STATIC_DIR) || isBlacklisted(uri)) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -133,11 +142,11 @@ public class RequestLogCollector extends OncePerRequestFilter {
      *
      * @param uri 请求路径
      * @return 命中返回 {@code true}
-     * @apiNote 每条规则按正则 {@link Pattern#find()} 匹配，因此既能写关键词（子串），也能写正则（如 {@code getPage$}）
+     * @apiNote 每条规则按正则匹配，因此既能写关键词（子串），也能写正则（如 {@code getPage$}）
      */
     private boolean isBlacklisted(String uri) {
         String[] blacklist = apiConfig.getRequestLogBlacklist();
-        if (blacklist == null || blacklist.length == 0) {
+        if (blacklist == null) {
             return false;
         }
         for (String pattern : blacklist) {
@@ -161,7 +170,7 @@ public class RequestLogCollector extends OncePerRequestFilter {
      * @param request 请求
      * @return 用户 ID，未登录或令牌无效时返回 {@code null}
      */
-    private Long resolveUserId(HttpServletRequest request) {
+    private @Nullable Long resolveUserId(@NotNull HttpServletRequest request) {
         Object attribute = request.getAttribute(ApiController.CURRENT_USER_ID);
         if (attribute != null) {
             try {
@@ -191,7 +200,7 @@ public class RequestLogCollector extends OncePerRequestFilter {
      * @param request 请求
      * @return 请求头键值映射
      */
-    private Map<String, String> getHeaderMap(HttpServletRequest request) {
+    private @NotNull Map<String, String> getHeaderMap(@NotNull HttpServletRequest request) {
         Map<String, String> headers = new LinkedHashMap<>();
         Enumeration<String> names = request.getHeaderNames();
         if (names == null) {
@@ -209,7 +218,7 @@ public class RequestLogCollector extends OncePerRequestFilter {
      * @param request 请求
      * @return 请求包体字符串
      */
-    private String getCachedRequestBody(HttpServletRequest request) {
+    private @NotNull String getCachedRequestBody(HttpServletRequest request) {
         if (!(request instanceof ContentCachingRequestWrapper wrapper)) {
             return "";
         }
@@ -225,7 +234,7 @@ public class RequestLogCollector extends OncePerRequestFilter {
      * @apiNote 需在 {@link ContentCachingResponseWrapper#copyBodyToResponse()} 之前调用，
      * 该方法会清空内部缓存
      */
-    private String getCachedResponseBody(ContentCachingResponseWrapper response) {
+    private @NotNull String getCachedResponseBody(@NotNull ContentCachingResponseWrapper response) {
         byte[] content = response.getContentAsByteArray();
         return content.length == 0 ? "" : new String(content, StandardCharsets.UTF_8);
     }
@@ -236,7 +245,7 @@ public class RequestLogCollector extends OncePerRequestFilter {
      * @param content 原始内容
      * @return 截断后的内容
      */
-    private String truncate(String content) {
+    private @NotNull String truncate(String content) {
         if (content == null) {
             return "";
         }

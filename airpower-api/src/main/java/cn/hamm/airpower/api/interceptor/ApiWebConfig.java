@@ -1,9 +1,11 @@
 package cn.hamm.airpower.api.interceptor;
 
+import cn.hamm.airpower.api.requestlog.RequestLogInterceptor;
 import org.jetbrains.annotations.NotNull;
 import cn.hamm.airpower.api.export.ExportConfig;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
 import org.springframework.util.StringUtils;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
@@ -26,8 +28,13 @@ public class ApiWebConfig implements WebMvcConfigurer {
     @Autowired
     private ExportConfig exportConfig;
 
+    @Autowired
+    private RequestLogInterceptor requestLogInterceptor;
+
     @Override
     public void addInterceptors(@NotNull InterceptorRegistry registry) {
+        // 以最高优先级读取接口 @Description，确保鉴权失败的请求也能记录接口名称
+        registry.addInterceptor(requestLogInterceptor).order(Ordered.HIGHEST_PRECEDENCE);
         registry.addInterceptor(apiInterceptor);
     }
 

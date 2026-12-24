@@ -130,6 +130,7 @@
 | `...api.permission` | `@Permission`、`IPermission`、`PermissionUtil` |
 | `...api.export` | `ExportConfig`、`ExportHelper`、`QueryExport` |
 | `...api.interceptor` | 异常 / 请求 / 响应拦截器与 `RequestCacheFilter` |
+| `...api.requestlog` | `IRequestLogWriter`、`RequestLogData`、`RequestLogCollector`、`RequestLogInterceptor`（采集与写入分离） |
 | `...api.access` | `Access`、`AccessConfig` |
 | `...api.transaction` | `TransactionHelper` |
 | `...api`（根） | `RequestUtil`（IP 解析等） |
@@ -432,6 +433,11 @@ airpower:
 | `airpower.api.trace-in-header` | `false` | true 时 traceId 写响应头而非 JSON 体；仅在请求头可信时开启 |
 | `airpower.api.trust-proxy-header` | `""` | 信任哪个代理头取真实 IP；留空表示只取 TCP 对端，**默认不信任任何代理头** |
 | `airpower.api.max-request-cache-limit` | `262144` | 请求体缓存上限（字节） |
+| `airpower.api.request-log-blacklist` | `{}` | 请求日志 URL 黑名单，每条按正则 `find()` 匹配，命中即不采集 |
+
+请求日志采集与写入分离：`RequestLogCollector`（Filter）只负责缓存请求/响应包体并拼装 `RequestLogData`，**不持久化**；
+业务侧实现 `IRequestLogWriter.write(RequestLogData)` 并注册为 Bean 后，由采集器异步调用写入逻辑（未注册时直接放行）。
+`RequestLogInterceptor` 在 MVC 阶段读取控制器方法的 `@Description` 作为接口名称，鉴权失败的请求也能记录。
 
 `RequestUtil`（静态工具类）常用方法：
 

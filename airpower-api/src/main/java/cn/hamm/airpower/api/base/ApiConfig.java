@@ -66,6 +66,13 @@ public class ApiConfig {
     private int maxRequestCacheLimit = 256 * 1024;
 
     /**
+     * 请求日志 URL 黑名单：支持关键词（子串匹配）与正则表达式，命中任一即不采集日志
+     *
+     * @apiNote 默认不忽略任何接口，业务侧按需通过 {@code airpower.api.request-log-blacklist} 配置
+     */
+    private String[] requestLogBlacklist = {};
+
+    /**
      * 默认排序字段
      */
     private String defaultSortField = STRING_ID;

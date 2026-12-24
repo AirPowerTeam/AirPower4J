@@ -1,8 +1,8 @@
 package cn.hamm.airpower.api.interceptor;
 
+import cn.hamm.airpower.api.export.ExportConfig;
 import cn.hamm.airpower.api.requestlog.RequestLogInterceptor;
 import org.jetbrains.annotations.NotNull;
-import cn.hamm.airpower.api.export.ExportConfig;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
@@ -11,6 +11,7 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import java.nio.file.Path;
 import java.nio.file.Paths;
 
 /**
@@ -42,10 +43,11 @@ public class ApiWebConfig implements WebMvcConfigurer {
     public void addResourceHandlers(@NotNull ResourceHandlerRegistry registry) {
         String path = exportConfig.getExportPath();
         // 导出目录为空或相对路径时不注册静态映射，避免把工作目录暴露到 /static/**
-        if (!StringUtils.hasText(path) || !Paths.get(path).isAbsolute()) {
+        Path p = Paths.get(path);
+        if (!StringUtils.hasText(path) || !p.isAbsolute()) {
             return;
         }
-        String absoluteDirectory = Paths.get(path).toAbsolutePath().normalize().toString();
+        String absoluteDirectory = p.toAbsolutePath().normalize().toString();
         registry.addResourceHandler("/static/**")
                 .addResourceLocations("file:" + absoluteDirectory + "/");
     }

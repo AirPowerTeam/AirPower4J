@@ -62,7 +62,7 @@ public class ExportHelper {
      * <b>只有首次写入（文件尚不存在，即写表头那一行）会前置 UTF-8 BOM</b>，
      * 后续分页在文件尾部追加，若每页都补 BOM 会在文件中间插入不可见字符，把表格撑出空行
      */
-    public static void saveCsvListToFile(@NotNull ExportFile exportFile, List<String> valueList) {
+    public static void saveCsvListToFile(@NotNull ExportFile exportFile, @NotNull List<String> valueList) {
         // 预估总长直接建 StringBuilder：String.join 的结果若再拼一个换行，
         // 会把整页内容在堆里再复制一份
         int rows = valueList.size();

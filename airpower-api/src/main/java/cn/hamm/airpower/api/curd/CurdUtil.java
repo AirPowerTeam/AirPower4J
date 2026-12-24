@@ -1,15 +1,16 @@
 package cn.hamm.airpower.api.curd;
 
-import cn.hamm.airpower.core.dictionary.DictionaryUtil;
-import cn.hamm.airpower.core.reflect.ReflectUtil;
 import cn.hamm.airpower.core.dictionary.Dictionary;
+import cn.hamm.airpower.core.dictionary.DictionaryUtil;
 import cn.hamm.airpower.core.dictionary.IDictionary;
+import cn.hamm.airpower.core.reflect.ReflectUtil;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
+import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
@@ -33,8 +34,10 @@ import java.util.Objects;
 @Slf4j
 public final class CurdUtil {
 
+    @Contract(pure = true)
     private CurdUtil() {
     }
+
     /**
      * 扫描实体
      *

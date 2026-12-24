@@ -31,7 +31,9 @@ public class McpToolHelper implements ApplicationContextAware {
     public void setApplicationContext(@NotNull ApplicationContext applicationContext) {
         for (String beanName : applicationContext.getBeanNamesForType(Object.class)) {
             Class<?> clazz = applicationContext.getType(beanName);
-            if (clazz == null) continue;
+            if (clazz == null) {
+                continue;
+            }
             for (Method method : clazz.getDeclaredMethods()) {
                 Tool tool = method.getAnnotation(Tool.class);
                 if (Objects.isNull(tool)) {

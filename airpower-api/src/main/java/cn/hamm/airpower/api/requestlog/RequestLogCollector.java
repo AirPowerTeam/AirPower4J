@@ -36,6 +36,8 @@ import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
+import static cn.hamm.airpower.core.http.HttpConstant.Header.USER_AGENT;
+
 /**
  * <h2>请求日志采集过滤器</h2>
  *
@@ -115,7 +117,7 @@ public class RequestLogCollector extends OncePerRequestFilter {
             String traceId = TraceUtil.getTraceId();
             String uri = StringUtil.isEmpty(request.getRequestURI()) ? "" : request.getRequestURI();
             Object description = request.getAttribute(RequestLogInterceptor.DESCRIPTION_ATTRIBUTE);
-            String userAgent = request.getHeader("User-Agent");
+            String userAgent = request.getHeader(USER_AGENT);
             RequestLogData data = new RequestLogData()
                     // 接口名称取 @Description，读不到时留空，不回填 URL
                     .setName(description instanceof String text && StringUtil.hasText(text) ? text : null)

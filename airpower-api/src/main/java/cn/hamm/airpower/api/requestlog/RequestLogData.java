@@ -34,6 +34,9 @@ public class RequestLogData {
     /** 设备类型英文标识（见 {@code UserAgentDevice}） */
     private String device;
 
+    /** 浏览器英文标识（见 {@code BrowserType}） */
+    private String browser;
+
     /** 操作系统 */
     private String os;
 

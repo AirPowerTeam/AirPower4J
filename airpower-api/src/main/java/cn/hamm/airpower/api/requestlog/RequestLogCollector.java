@@ -9,6 +9,7 @@ import cn.hamm.airpower.core.StringUtil;
 import cn.hamm.airpower.core.TaskUtil;
 import cn.hamm.airpower.core.TraceUtil;
 import cn.hamm.airpower.core.access.AccessTokenUtil;
+import cn.hamm.airpower.core.http.BrowserUtil;
 import cn.hamm.airpower.core.http.UserAgentUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -127,6 +128,7 @@ public class RequestLogCollector extends OncePerRequestFilter {
                     .setTraceId(traceId == null ? "" : traceId)
                     .setUserId(resolveUserId(request))
                     .setDevice(UserAgentUtil.getDevice(userAgent))
+                    .setBrowser(BrowserUtil.getBrowser(userAgent))
                     .setOs(UserAgentUtil.getOs(userAgent))
                     .setDuration((int) (System.currentTimeMillis() - startTime))
                     .setRequestHeaders(truncate(Json.toString(getHeaderMap(request))))

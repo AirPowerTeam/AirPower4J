@@ -3,6 +3,7 @@ package cn.hamm.airpower.api.interceptor;
 import cn.hamm.airpower.api.base.ApiController;
 import cn.hamm.airpower.api.base.ApiHelper;
 import jakarta.servlet.http.HttpServletRequest;
+import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.MethodParameter;
@@ -55,6 +56,7 @@ public class ApiResponseBodyAdvice implements ResponseBodyAdvice<Object> {
      * @param serverRequest 请求
      * @return 请求体字符串，未缓存时返回 {@code null}
      */
+    @Contract("null -> null")
     private Object getCachedBody(ServerHttpRequest serverRequest) {
         if (!(serverRequest instanceof ServletServerHttpRequest servletRequest)) {
             return null;
@@ -73,6 +75,7 @@ public class ApiResponseBodyAdvice implements ResponseBodyAdvice<Object> {
      * @param serverRequest 请求
      * @return 控制器实例，非 HandlerMethod 请求返回 {@code null}
      */
+    @Contract("null -> null")
     private Object getController(ServerHttpRequest serverRequest) {
         if (!(serverRequest instanceof ServletServerHttpRequest servletRequest)) {
             return null;
